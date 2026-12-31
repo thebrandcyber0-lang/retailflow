@@ -6,93 +6,55 @@
   <meta name="theme-color" content="#10243a">
   <title>RetailFlow | Business Setup</title>
   <style>
-    :root {
-      color-scheme: light;
-      --navy: #10243a;
-      --blue: #2563eb;
-      --ink: #172334;
-      --muted: #65758a;
-      --line: #dce4ed;
-      --surface: #ffffff;
-      --page: #f3f6fa;
-      --green: #087443;
-      --red: #b42318;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: var(--page);
-      color: var(--ink);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-    header {
-      background: var(--navy);
-      color: #fff;
-      padding: 22px max(22px, calc((100% - 1040px) / 2));
-    }
-    .brand { font-size: 1.35rem; font-weight: 750; letter-spacing: -.03em; }
-    .brand span { color: #7db5ff; }
-    header p { margin: 5px 0 0; color: #c5d3e2; font-size: .92rem; }
-    main { width: min(100% - 32px, 760px); margin: 42px auto; }
-    .intro { margin-bottom: 22px; }
-    h1 { margin: 0 0 8px; font-size: clamp(1.6rem, 4vw, 2.1rem); letter-spacing: -.035em; }
-    .intro p { margin: 0; color: var(--muted); line-height: 1.55; }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: clamp(20px, 4vw, 30px);
-      box-shadow: 0 12px 30px rgba(16, 36, 58, .06);
-      margin: 18px 0;
-    }
-    h2 { margin: 0 0 7px; font-size: 1.15rem; }
-    .sub { color: var(--muted); font-size: .9rem; line-height: 1.5; margin: 0 0 20px; }
-    label { display: block; font-size: .9rem; font-weight: 650; margin: 15px 0 7px; }
-    input, select {
-      width: 100%; min-height: 46px; border: 1px solid #cbd5e1; border-radius: 9px;
-      padding: 11px 12px; font: inherit; color: var(--ink); background: #fff;
-    }
-    input:focus, select:focus { outline: 3px solid rgba(37, 99, 235, .15); border-color: var(--blue); }
-    button {
-      min-height: 46px; border: 0; border-radius: 9px; padding: 11px 17px;
-      background: var(--blue); color: #fff; font: inherit; font-weight: 700;
-      cursor: pointer; margin-top: 20px;
-    }
-    button:hover { filter: brightness(.96); }
-    button:disabled { opacity: .6; cursor: wait; }
-    .secondary { background: #eaf0f7; color: var(--navy); }
-    .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
-    .row button { margin-top: 0; }
-    .hidden { display: none !important; }
-    .status {
-      border-radius: 9px; padding: 12px 14px; margin-top: 16px;
-      font-size: .92rem; line-height: 1.5; overflow-wrap: anywhere;
-    }
-    .status.info { background: #eff6ff; color: #1e40af; }
-    .status.success { background: #ecfdf3; color: var(--green); }
-    .status.error { background: #fef3f2; color: var(--red); }
-    .account { color: var(--muted); font-size: .9rem; }
-    .note { color: var(--muted); font-size: .82rem; line-height: 1.5; margin: 16px 0 0; }
-    footer { text-align: center; color: var(--muted); font-size: .82rem; padding: 12px 20px 35px; }
-    @media (max-width: 520px) { main { margin-top: 28px; } }
+    :root { color-scheme: light; --navy:#10243a; --blue:#2563eb; --ink:#172334; --muted:#65758a; --line:#dce4ed; --green:#087443; --red:#b42318; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:#f3f6fa; color:var(--ink); font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    header { background:var(--navy); color:#fff; padding:22px max(22px,calc((100% - 1040px)/2)); }
+    .brand { font-size:1.35rem; font-weight:750; letter-spacing:-.03em; }
+    .brand span { color:#7db5ff; }
+    header p { margin:5px 0 0; color:#c5d3e2; font-size:.92rem; }
+    main { width:min(100% - 32px,760px); margin:42px auto; }
+    .intro { margin-bottom:22px; }
+    h1 { margin:0 0 8px; font-size:clamp(1.6rem,4vw,2.1rem); letter-spacing:-.035em; }
+    .intro p,.sub { color:var(--muted); line-height:1.55; }
+    .intro p { margin:0; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:clamp(20px,4vw,30px); box-shadow:0 12px 30px rgba(16,36,58,.06); margin:18px 0; }
+    h2 { margin:0 0 7px; font-size:1.15rem; }
+    .sub { font-size:.9rem; margin:0 0 20px; }
+    label { display:block; font-size:.9rem; font-weight:650; margin:15px 0 7px; }
+    input,select { width:100%; min-height:46px; border:1px solid #cbd5e1; border-radius:9px; padding:11px 12px; font:inherit; color:var(--ink); background:#fff; }
+    input:focus,select:focus { outline:3px solid rgba(37,99,235,.15); border-color:var(--blue); }
+    button { min-height:46px; border:0; border-radius:9px; padding:11px 17px; background:var(--blue); color:#fff; font:inherit; font-weight:700; cursor:pointer; margin-top:20px; }
+    button:hover { filter:brightness(.96); }
+    button:disabled { opacity:.6; cursor:wait; }
+    .secondary { background:#eaf0f7; color:var(--navy); }
+    .row { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+    .row button { margin-top:0; }
+    .hidden { display:none!important; }
+    .status { border-radius:9px; padding:12px 14px; margin-top:16px; font-size:.92rem; line-height:1.5; overflow-wrap:anywhere; }
+    .status.info { background:#eff6ff; color:#1e40af; }
+    .status.success { background:#ecfdf3; color:var(--green); }
+    .status.error { background:#fef3f2; color:var(--red); }
+    .account { color:var(--muted); font-size:.9rem; }
+    .details { display:grid; grid-template-columns: minmax(115px, .7fr) 1.3fr; gap:10px 18px; margin:20px 0 4px; }
+    .details dt { color:var(--muted); font-size:.9rem; }
+    .details dd { margin:0; font-weight:650; overflow-wrap:anywhere; }
+    .note { color:var(--muted); font-size:.82rem; line-height:1.5; margin:16px 0 0; }
+    footer { text-align:center; color:var(--muted); font-size:.82rem; padding:12px 20px 35px; }
+    @media(max-width:520px) { main { margin-top:28px; } .details { grid-template-columns:1fr; gap:4px; } .details dd { margin-bottom:10px; } }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">Retail<span>Flow</span></div>
-    <p>Business management, made simpler.</p>
-  </header>
-
+  <header><div class="brand">Retail<span>Flow</span></div><p>Business management, made simpler.</p></header>
   <main>
     <section class="intro">
       <h1>Set up your business</h1>
-      <p>Sign in with your RetailFlow account, then register your business. The setup process creates your owner membership and Main Branch securely in the database.</p>
+      <p>Sign in to manage your RetailFlow business. Your business, membership and branch are securely stored in the database.</p>
     </section>
 
     <section class="card" id="authCard">
       <h2>Sign in</h2>
-      <p class="sub">Use the account you already created in the RetailFlow Supabase project.</p>
+      <p class="sub">Use your RetailFlow account.</p>
       <form id="loginForm">
         <label for="email">Email address</label>
         <input id="email" type="email" autocomplete="username" required value="thebrandpos@gmail.com">
@@ -105,10 +67,7 @@
 
     <section class="card hidden" id="businessCard">
       <div class="row">
-        <div>
-          <h2>Business registration</h2>
-          <p class="sub" style="margin-bottom:0">Signed in as <span id="signedInEmail"></span></p>
-        </div>
+        <div><h2>Business registration</h2><p class="sub" style="margin-bottom:0">Signed in as <span id="signedInEmail"></span></p></div>
         <button class="secondary" id="signOutButton" type="button">Sign out</button>
       </div>
       <form id="businessForm">
@@ -116,139 +75,214 @@
         <input id="businessName" type="text" maxlength="120" required value="The Brand Cyber &amp; Stationery">
         <label for="businessType">Business type</label>
         <select id="businessType">
-          <option>General Retail</option>
-          <option>Supermarket / Mini-market</option>
-          <option>Cyber Café</option>
-          <option>Stationery / Bookshop</option>
-          <option>Clothing / Boutique</option>
-          <option>Electronics</option>
-          <option>Hardware</option>
-          <option>Cosmetics</option>
-          <option>Other Retail</option>
+          <option>General Retail</option><option>Supermarket / Mini-market</option><option>Cyber Café</option>
+          <option>Stationery / Bookshop</option><option>Clothing / Boutique</option><option>Electronics</option>
+          <option>Hardware</option><option>Cosmetics</option><option>Other Retail</option>
         </select>
         <label for="country">Country</label>
         <input id="country" type="text" maxlength="80" value="Kenya" required>
         <button id="registerButton" type="submit">Register business</button>
       </form>
       <div id="businessMessage" class="status hidden" role="status" aria-live="polite"></div>
-      <p class="note">This creates a new RetailFlow business record. It does not import, modify, or connect to your existing live Brand POS data.</p>
+      <p class="note">Business registration creates a new RetailFlow record. It does not import, modify, or connect to your existing live Brand POS data.</p>
+    </section>
+
+    <section class="card hidden" id="registeredCard">
+      <div class="row">
+        <div><h2>Your RetailFlow business</h2><p class="sub" style="margin-bottom:0">Signed in as <span id="registeredEmail"></span></p></div>
+        <button class="secondary" id="registeredSignOutButton" type="button">Sign out</button>
+      </div>
+      <div class="status success" id="registeredStatus">Your business is already registered. No second registration is needed.</div>
+      <dl class="details">
+        <dt>Business</dt><dd id="registeredBusinessName">—</dd>
+        <dt>Business type</dt><dd id="registeredBusinessType">—</dd>
+        <dt>Country</dt><dd id="registeredCountry">—</dd>
+        <dt>Your role</dt><dd id="registeredRole">—</dd>
+        <dt>Branch</dt><dd id="registeredBranch">—</dd>
+        <dt>Branch status</dt><dd id="registeredBranchStatus">—</dd>
+      </dl>
+      <p class="note">Your business and owner membership are already in place. This page will not create another business when you refresh.</p>
     </section>
   </main>
-
   <footer>RetailFlow · Secure business onboarding</footer>
 
   <script type="module">
     import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-    // Browser-safe project configuration. Never place a Supabase secret/service-role key here.
     const SUPABASE_URL = "https://kniebwihvcboiaxlzaab.supabase.co";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_hsVsI7hV6NjU_KbFPEwC9g_YwNwe0Y4";
-
     const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
     const authCard = document.getElementById("authCard");
     const businessCard = document.getElementById("businessCard");
-    const loginForm = document.getElementById("loginForm");
-    const businessForm = document.getElementById("businessForm");
+    const registeredCard = document.getElementById("registeredCard");
     const loginButton = document.getElementById("loginButton");
     const registerButton = document.getElementById("registerButton");
+    let checkingMembership = false;
 
-    function showMessage(elementId, message, kind = "info") {
-      const el = document.getElementById(elementId);
-      el.textContent = message;
-      el.className = `status ${kind}`;
+    function message(id, value, type = "info") {
+      const el = document.getElementById(id);
+      el.textContent = value;
+      el.className = `status ${type}`;
     }
-
-    function clearMessage(elementId) {
-      const el = document.getElementById(elementId);
+    function clear(id) {
+      const el = document.getElementById(id);
       el.textContent = "";
       el.className = "status hidden";
     }
+    function showSignedOut() {
+      authCard.classList.remove("hidden");
+      businessCard.classList.add("hidden");
+      registeredCard.classList.add("hidden");
+    }
+    function showRegistration(user) {
+      authCard.classList.add("hidden");
+      registeredCard.classList.add("hidden");
+      businessCard.classList.remove("hidden");
+      document.getElementById("signedInEmail").textContent = user.email || "Signed-in account";
+    }
+    function showRegistered(user, membership, business, branch) {
+      authCard.classList.add("hidden");
+      businessCard.classList.add("hidden");
+      registeredCard.classList.remove("hidden");
+      document.getElementById("registeredEmail").textContent = user.email || "Signed-in account";
+      document.getElementById("registeredBusinessName").textContent = business.business_name || "—";
+      document.getElementById("registeredBusinessType").textContent = business.business_type || "—";
+      document.getElementById("registeredCountry").textContent = business.country || "—";
+      document.getElementById("registeredRole").textContent = membership.role || "—";
+      document.getElementById("registeredBranch").textContent = branch?.branch_name || "No branch found";
+      document.getElementById("registeredBranchStatus").textContent = branch ? (branch.is_active ? "Active" : "Inactive") : "Not found";
+    }
 
-    function displaySession(session) {
-      const signedIn = Boolean(session?.user);
-      authCard.classList.toggle("hidden", signedIn);
-      businessCard.classList.toggle("hidden", !signedIn);
-      if (signedIn) {
-        document.getElementById("signedInEmail").textContent = session.user.email || "Signed-in account";
-        clearMessage("authMessage");
+    async function loadAccount(user) {
+      if (!user) { showSignedOut(); return; }
+      document.getElementById("signedInEmail").textContent = user.email || "Signed-in account";
+      document.getElementById("registeredEmail").textContent = user.email || "Signed-in account";
+      authCard.classList.add("hidden");
+      businessCard.classList.remove("hidden");
+      registeredCard.classList.add("hidden");
+      if (checkingMembership) return;
+      checkingMembership = true;
+      try {
+        const { data: memberships, error: memberError } = await supabase
+          .from("rf_business_members")
+          .select("business_id, role")
+          .eq("user_id", user.id);
+        if (memberError) throw memberError;
+
+        if (!memberships || memberships.length === 0) {
+          showRegistration(user);
+          return;
+        }
+
+        const membership = memberships[0];
+        const { data: business, error: businessError } = await supabase
+          .from("rf_businesses")
+          .select("business_name, business_type, country")
+          .eq("id", membership.business_id)
+          .single();
+        if (businessError) throw businessError;
+
+        const { data: branch, error: branchError } = await supabase
+          .from("rf_branches")
+          .select("branch_name, is_active")
+          .eq("business_id", membership.business_id)
+          .order("created_at", { ascending: true })
+          .limit(1)
+          .maybeSingle();
+        if (branchError) throw branchError;
+        showRegistered(user, membership, business, branch);
+      } catch (error) {
+        showRegistration(user);
+        message("businessMessage", `We could not verify your existing business membership: ${error.message}. Do not submit another registration. Refresh and try again, or share this error.`, "error");
+      } finally {
+        checkingMembership = false;
       }
     }
 
-    loginForm.addEventListener("submit", async (event) => {
+    document.getElementById("loginForm").addEventListener("submit", async (event) => {
       event.preventDefault();
-      clearMessage("authMessage");
+      clear("authMessage");
       loginButton.disabled = true;
       loginButton.textContent = "Signing in…";
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-
       try {
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         document.getElementById("password").value = "";
-        displaySession(data.session);
+        await loadAccount(data.user);
       } catch (error) {
-        showMessage("authMessage", error.message || "Sign-in failed. Check your credentials and try again.", "error");
+        message("authMessage", error.message || "Sign-in failed. Check your credentials and try again.", "error");
       } finally {
         loginButton.disabled = false;
         loginButton.textContent = "Sign in securely";
       }
     });
 
-    businessForm.addEventListener("submit", async (event) => {
+    document.getElementById("businessForm").addEventListener("submit", async (event) => {
       event.preventDefault();
-      clearMessage("businessMessage");
+      clear("businessMessage");
       registerButton.disabled = true;
-      registerButton.textContent = "Registering…";
-
-      const businessName = document.getElementById("businessName").value.trim();
-      const businessType = document.getElementById("businessType").value;
-      const country = document.getElementById("country").value.trim();
-
+      registerButton.textContent = "Checking and registering…";
       try {
         const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
         if (sessionError) throw sessionError;
-        if (!sessionData.session?.user) throw new Error("Your session has expired. Please sign in again.");
+        const user = sessionData.session?.user;
+        if (!user) throw new Error("Your session has expired. Please sign in again.");
 
+        // Recheck membership before calling the creation RPC, preventing duplicate business creation.
+        const { data: existing, error: existingError } = await supabase
+          .from("rf_business_members")
+          .select("business_id")
+          .eq("user_id", user.id)
+          .limit(1);
+        if (existingError) throw existingError;
+        if (existing && existing.length) {
+          await loadAccount(user);
+          return;
+        }
+
+        const businessName = document.getElementById("businessName").value.trim();
+        const businessType = document.getElementById("businessType").value;
+        const country = document.getElementById("country").value.trim();
         const { data, error } = await supabase.rpc("rf_create_business", {
           p_business_name: businessName,
           p_business_type: businessType,
           p_country: country
         });
         if (error) throw error;
-
-        showMessage(
-          "businessMessage",
-          `Business registered successfully. Business ID: ${data}. Your owner membership and Main Branch have been created.`,
-          "success"
-        );
-        businessForm.querySelectorAll("input, select, button[type='submit']").forEach((control) => {
-          control.disabled = true;
-        });
+        message("businessMessage", `Business registration completed. Business ID: ${data}`, "success");
+        await loadAccount(user);
       } catch (error) {
-        showMessage("businessMessage", error.message || "Business registration failed. Please try again.", "error");
+        message("businessMessage", `${error.message || "Registration failed."} If you are unsure whether it completed, refresh this page before trying again.`, "error");
       } finally {
+        registerButton.disabled = false;
         registerButton.textContent = "Register business";
-        if (!businessForm.querySelector("input:disabled")) registerButton.disabled = false;
       }
     });
 
-    document.getElementById("signOutButton").addEventListener("click", async () => {
+    async function signOut() {
       const { error } = await supabase.auth.signOut();
       if (error) {
-        showMessage("businessMessage", error.message, "error");
+        if (!registeredCard.classList.contains("hidden")) {
+          document.getElementById("registeredStatus").textContent = error.message;
+        } else {
+          message("businessMessage", error.message, "error");
+        }
         return;
       }
-      businessForm.reset();
-      document.getElementById("businessName").value = "The Brand Cyber & Stationery";
-      document.getElementById("country").value = "Kenya";
-      businessForm.querySelectorAll("input, select, button").forEach((control) => control.disabled = false);
-      displaySession(null);
-    });
+      showSignedOut();
+    }
+    document.getElementById("signOutButton").addEventListener("click", signOut);
+    document.getElementById("registeredSignOutButton").addEventListener("click", signOut);
 
-    const { data: initialSession } = await supabase.auth.getSession();
-    displaySession(initialSession.session);
-    supabase.auth.onAuthStateChange((_event, session) => displaySession(session));
+    const { data: initial } = await supabase.auth.getSession();
+    await loadAccount(initial.session?.user || null);
+    supabase.auth.onAuthStateChange((_event, session) => {
+      // Supabase emits auth changes asynchronously; defer DB reads out of the callback.
+      setTimeout(() => loadAccount(session?.user || null), 0);
+    });
   </script>
 </body>
 </html>
