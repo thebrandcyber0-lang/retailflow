@@ -203,6 +203,17 @@
           <div class="actions"><button id="completeSaleButton" type="button">Checkout / request credit</button><button class="secondary" id="refreshSalesButton" type="button">Refresh sales data</button></div>
           <div id="checkoutMessage" class="status hidden" role="status" aria-live="polite"></div>
           <p class="note">If the payment equals the cart total, RetailFlow creates a fully paid sale. If it is less than the total, RetailFlow submits a credit approval request. A positive initial payment and customer name or phone are required for credit. No sale or stock deduction occurs until an authorized manager or owner approves the request and checkout is completed.</p>
+          <div class="section-divider" id="recentSalesSection">
+            <h3>Recent sales</h3>
+            <p class="sub">Sales visible to your account, limited by your business and branch permissions.</p>
+            <div id="recentSalesMessage" class="status hidden" role="status" aria-live="polite"></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Date</th><th>Sale number</th><th>Customer</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead>
+                <tbody id="recentSalesBody"><tr><td colspan="7">Click Refresh sales data to load recent sales.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1086,10 +1097,90 @@
         document.getElementById("saleAmountPaid").value = "";
         document.getElementById("saleNotes").value = "";
         renderCart();
-        await Promise.all([loadOutstandingSales(), loadCreditRequests(), runInventoryReport(new Event("submit",{cancelable:true})), runMovementReport(new Event("submit",{cancelable:true}))]);
+        await Promise.all([loadRecentSales(), loadOutstandingSales(), loadCreditRequests(), runInventoryReport(new Event("submit",{cancelable:true})), runMovementReport(new Event("submit",{cancelable:true}))]);
       } catch (error) {
         if (isCurrentContext(context)) message("checkoutMessage", `Checkout/request failed: ${error.message || "Unknown error"}`, "error");
       } finally { if (context.generation === authGeneration) setBusy(button, false, "", "Checkout / request credit"); }
+    }
+
+    async function loadRecentSales() {
+      const context = captureContext();
+      const body = document.getElementById("recentSalesBody");
+      body.replaceChildren();
+      if (!context.businessId) {
+        message("recentSalesMessage", "Business context is unavailable. Sign in again.", "error");
+        return;
+      }
+      try {
+        const user = await requireSession();
+        if (!isCurrentContext(context) || user.id !== context.userId) return;
+        const { data, error } = await supabase.from("rf_sales")
+          .select("id,sale_number,branch_id,customer_name,customer_phone,total_amount,amount_paid,balance_due,status,created_at")
+          .eq("business_id", context.businessId)
+          .order("created_at", { ascending:false })
+          .limit(100);
+        if (error) throw error;
+        if (!isCurrentContext(context)) return;
+        const sales = data || [];
+        if (!sales.length) {
+          const tr = document.createElement("tr"), td = document.createElement("td");
+          td.colSpan = 7;
+          td.textContent = "No sales are visible to this account.";
+          tr.append(td); body.append(tr);
+        } else {
+          for (const sale of sales) {
+            const tr = document.createElement("tr");
+            const values = [
+              new Date(sale.created_at).toLocaleString(),
+              sale.sale_number || sale.id.slice(0,8),
+              sale.customer_name || sale.customer_phone || "Walk-in",
+              money(sale.total_amount),
+              money(sale.amount_paid),
+              money(sale.balance_due),
+              sale.status
+            ];
+            for (const value of values) {
+              const td = document.createElement("td");
+              td.textContent = value;
+              tr.append(td);
+            }
+            body.append(tr);
+          }
+        }
+        message("recentSalesMessage", `Loaded ${sales.length} recent sale(s) visible to this account.`, "success");
+      } catch (error) {
+        if (isCurrentContext(context)) {
+          const tr = document.createElement("tr"), td = document.createElement("td");
+          td.colSpan = 7; td.textContent = "Sales could not be loaded.";
+          tr.append(td); body.append(tr);
+          message("recentSalesMessage", `Could not load recent sales: ${error.message || "Unknown error"}`, "error");
+        }
+      }
+    }
+
+    async function refreshSalesData() {
+      const context = captureContext();
+      if (!context.businessId) return message("checkoutMessage", "Business context is unavailable. Sign in again.", "error");
+      const button = document.getElementById("refreshSalesButton");
+      setBusy(button, true, "Refreshing…", "Refresh sales data");
+      clear("checkoutMessage");
+      try {
+        await Promise.all([
+          loadSalesOptions(),
+          loadRecentSales(),
+          loadCreditRequests(),
+          loadOutstandingSales()
+        ]);
+        if (isCurrentContext(context)) {
+          message("checkoutMessage", "Sales data refreshed. See the Recent sales section for completed and partially paid sales.", "success");
+        }
+      } catch (error) {
+        if (isCurrentContext(context)) {
+          message("checkoutMessage", `Refresh failed: ${error.message || "Unknown error"}`, "error");
+        }
+      } finally {
+        if (context.generation === authGeneration) setBusy(button, false, "", "Refresh sales data");
+      }
     }
 
     async function loadCreditRequests() {
@@ -1263,7 +1354,7 @@
     document.getElementById("addCartItemButton").addEventListener("click", addCartItem);
     document.getElementById("clearCartButton").addEventListener("click", () => { salesCart=[]; renderCart(); });
     document.getElementById("completeSaleButton").addEventListener("click", checkoutOrRequestCredit);
-    document.getElementById("refreshSalesButton").addEventListener("click", async () => { await loadSalesOptions(); await loadCreditRequests(); await loadOutstandingSales(); });
+    document.getElementById("refreshSalesButton").addEventListener("click", refreshSalesData);
     document.getElementById("refreshCreditRequestsButton").addEventListener("click", loadCreditRequests);
     document.getElementById("refreshOutstandingButton").addEventListener("click", loadOutstandingSales);
 
