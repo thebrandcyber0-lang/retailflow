@@ -23,12 +23,14 @@
     h3 { margin:0 0 6px; font-size:1rem; }
     .sub { font-size:.9rem; margin:0 0 18px; }
     label { display:block; font-size:.88rem; font-weight:650; margin:14px 0 7px; }
-    input,select { width:100%; min-height:44px; border:1px solid #cbd5e1; border-radius:9px; padding:10px 12px; font:inherit; color:var(--ink); background:#fff; }
-    input:focus,select:focus { outline:3px solid rgba(37,99,235,.15); border-color:var(--blue); }
+    input,select,textarea { width:100%; min-height:44px; border:1px solid #cbd5e1; border-radius:9px; padding:10px 12px; font:inherit; color:var(--ink); background:#fff; }
+    textarea { min-height:82px; resize:vertical; }
+    input:focus,select:focus,textarea:focus { outline:3px solid rgba(37,99,235,.15); border-color:var(--blue); }
     button { min-height:44px; border:0; border-radius:9px; padding:10px 16px; background:var(--blue); color:#fff; font:inherit; font-weight:700; cursor:pointer; margin-top:18px; }
     button:hover { filter:brightness(.96); }
     button:disabled { opacity:.6; cursor:wait; }
     .secondary { background:#eaf0f7; color:var(--navy); }
+    .danger { background:#fef3f2; color:var(--red); }
     .row { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
     .row button { margin-top:0; }
     .hidden { display:none!important; }
@@ -52,6 +54,14 @@
     .actions { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
     .actions button { margin-top:16px; }
     .small { font-size:.8rem; color:var(--muted); }
+    .table-wrap { overflow-x:auto; margin-top:14px; border:1px solid var(--line); border-radius:10px; }
+    table { width:100%; border-collapse:collapse; min-width:650px; font-size:.88rem; }
+    th,td { padding:11px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle; }
+    th { background:#f5f7fa; color:#42536a; font-size:.8rem; }
+    tr:last-child td { border-bottom:0; }
+    td button { margin:0 5px 0 0; min-height:34px; padding:6px 10px; font-size:.8rem; }
+    .pill { display:inline-block; padding:3px 8px; border-radius:20px; background:#ecfdf3; color:var(--green); font-size:.75rem; font-weight:700; }
+    .pill.off { background:#f1f5f9; color:#64748b; }
     footer { text-align:center; color:var(--muted); font-size:.82rem; padding:12px 20px 35px; }
     @media(max-width:760px) {
       .filter-grid.four { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -99,21 +109,12 @@
         </div>
         <button class="secondary" id="signOutButton" type="button">Sign out</button>
       </div>
-
       <form id="businessForm">
         <label for="businessName">Business name</label>
         <input id="businessName" type="text" maxlength="120" required value="The Brand Cyber &amp; Stationery">
         <label for="businessType">Business type</label>
         <select id="businessType">
-          <option>General Retail</option>
-          <option>Supermarket / Mini-market</option>
-          <option>Cyber Café</option>
-          <option>Stationery / Bookshop</option>
-          <option>Clothing / Boutique</option>
-          <option>Electronics</option>
-          <option>Hardware</option>
-          <option>Cosmetics</option>
-          <option>Other Retail</option>
+          <option>General Retail</option><option>Supermarket / Mini-market</option><option>Cyber Café</option><option>Stationery / Bookshop</option><option>Clothing / Boutique</option><option>Electronics</option><option>Hardware</option><option>Cosmetics</option><option>Other Retail</option>
         </select>
         <label for="country">Country</label>
         <input id="country" type="text" maxlength="80" value="Kenya" required>
@@ -131,7 +132,6 @@
         </div>
         <button class="secondary" id="registeredSignOutButton" type="button">Sign out</button>
       </div>
-
       <div class="status success" id="registeredStatus">Your business is already registered. No second registration is needed.</div>
       <dl class="details">
         <dt>Business</dt><dd id="registeredBusinessName">—</dd>
@@ -141,7 +141,6 @@
         <dt>Branch</dt><dd id="registeredBranch">—</dd>
         <dt>Branch status</dt><dd id="registeredBranchStatus">—</dd>
       </dl>
-
       <p class="note">Your business and membership are already in place. This page will not create another business when you refresh.</p>
 
       <section class="section-divider">
@@ -167,26 +166,11 @@
         <p class="sub">View stock quantities, reorder alerts and stock valuation for branches your account is authorized to access. Financial fields are controlled by the database according to your role.</p>
         <form id="inventoryForm">
           <div class="filter-grid three">
-            <div>
-              <label for="inventoryBranchId">Branch ID (optional)</label>
-              <input id="inventoryBranchId" type="text" autocomplete="off" placeholder="All permitted branches">
-            </div>
-            <div>
-              <label for="inventorySearch">Product search</label>
-              <input id="inventorySearch" type="search" maxlength="100" placeholder="Name, SKU or barcode">
-            </div>
-            <div>
-              <label for="inventoryLowOnly">Stock alert filter</label>
-              <select id="inventoryLowOnly">
-                <option value="false">All stock-tracked products</option>
-                <option value="true">Low-stock products only</option>
-              </select>
-            </div>
+            <div><label for="inventoryBranchId">Branch ID (optional)</label><input id="inventoryBranchId" type="text" autocomplete="off" placeholder="All permitted branches"></div>
+            <div><label for="inventorySearch">Product search</label><input id="inventorySearch" type="search" maxlength="100" placeholder="Name, SKU or barcode"></div>
+            <div><label for="inventoryLowOnly">Stock alert filter</label><select id="inventoryLowOnly"><option value="false">All stock-tracked products</option><option value="true">Low-stock products only</option></select></div>
           </div>
-          <div class="actions">
-            <button id="inventoryButton" type="submit">Load inventory</button>
-            <button class="secondary" id="clearInventoryButton" type="button">Clear filters</button>
-          </div>
+          <div class="actions"><button id="inventoryButton" type="submit">Load inventory</button><button class="secondary" id="clearInventoryButton" type="button">Clear filters</button></div>
         </form>
         <div id="inventoryMessage" class="status hidden" role="status" aria-live="polite"></div>
         <div id="inventoryOutput" class="report-output hidden"><strong>Inventory report</strong><pre id="inventoryJson"></pre></div>
@@ -198,47 +182,74 @@
         <p class="sub">Review purchases, adjustments, sales, returns and other stock changes, including reasons, references, recording user and timestamp.</p>
         <form id="movementForm">
           <div class="filter-grid four">
-            <div>
-              <label for="movementBranchId">Branch ID (optional)</label>
-              <input id="movementBranchId" type="text" autocomplete="off" placeholder="All permitted branches">
-            </div>
-            <div>
-              <label for="movementProductId">Product ID (optional)</label>
-              <input id="movementProductId" type="text" autocomplete="off" placeholder="All products">
-            </div>
-            <div>
-              <label for="movementType">Movement type</label>
-              <select id="movementType">
-                <option value="">All movement types</option>
-                <option value="opening">Opening</option>
-                <option value="purchase">Purchase</option>
-                <option value="sale">Sale</option>
-                <option value="customer_return">Customer return</option>
-                <option value="supplier_return">Supplier return</option>
-                <option value="adjustment">Adjustment</option>
-                <option value="transfer_in">Transfer in</option>
-                <option value="transfer_out">Transfer out</option>
-              </select>
-            </div>
-            <div>
-              <label for="movementStartDate">From date (optional)</label>
-              <input id="movementStartDate" type="date">
-            </div>
+            <div><label for="movementBranchId">Branch ID (optional)</label><input id="movementBranchId" type="text" autocomplete="off" placeholder="All permitted branches"></div>
+            <div><label for="movementProductId">Product ID (optional)</label><input id="movementProductId" type="text" autocomplete="off" placeholder="All products"></div>
+            <div><label for="movementType">Movement type</label><select id="movementType"><option value="">All movement types</option><option value="opening">Opening</option><option value="purchase">Purchase</option><option value="sale">Sale</option><option value="customer_return">Customer return</option><option value="supplier_return">Supplier return</option><option value="adjustment">Adjustment</option><option value="transfer_in">Transfer in</option><option value="transfer_out">Transfer out</option></select></div>
+            <div><label for="movementStartDate">From date (optional)</label><input id="movementStartDate" type="date"></div>
           </div>
-          <div class="filter-grid">
-            <div>
-              <label for="movementEndDate">To date (optional)</label>
-              <input id="movementEndDate" type="date">
-            </div>
-          </div>
-          <div class="actions">
-            <button id="movementButton" type="submit">Load movement history</button>
-            <button class="secondary" id="clearMovementButton" type="button">Clear filters</button>
-          </div>
+          <div class="filter-grid"><div><label for="movementEndDate">To date (optional)</label><input id="movementEndDate" type="date"></div></div>
+          <div class="actions"><button id="movementButton" type="submit">Load movement history</button><button class="secondary" id="clearMovementButton" type="button">Clear filters</button></div>
         </form>
         <div id="movementMessage" class="status hidden" role="status" aria-live="polite"></div>
         <div id="movementOutput" class="report-output hidden"><strong>Stock movement report</strong><pre id="movementJson"></pre></div>
         <p class="note">Movement history is branch-restricted. It does not expose product cost prices or stock valuation.</p>
+      </section>
+
+      <section class="section-divider" id="catalogSection">
+        <h2>Product &amp; category management</h2>
+        <p class="sub">Create categories and maintain the product catalogue. Product creation, editing and activation are restricted by secure database functions to owners and managers.</p>
+
+        <div id="catalogReadOnlyNote" class="status info hidden">You have view access to the product catalogue. Ask an owner or manager to create or edit products.</div>
+
+        <div id="categoryManagement" class="hidden">
+          <h3>Create a category</h3>
+          <form id="categoryForm">
+            <div class="filter-grid">
+              <div><label for="newCategoryName">Category name</label><input id="newCategoryName" type="text" maxlength="80" required placeholder="e.g. Stationery"></div>
+            </div>
+            <button id="categoryButton" type="submit">Create category</button>
+          </form>
+          <div id="categoryMessage" class="status hidden" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="section-divider" style="margin-top:22px;padding-top:20px">
+          <div class="row">
+            <div><h3>Product catalogue</h3><p class="small">Cost prices are not displayed in this catalogue. They remain protected by database permissions.</p></div>
+            <button class="secondary" id="refreshProductsButton" type="button">Refresh catalogue</button>
+          </div>
+          <div id="productListMessage" class="status hidden" role="status" aria-live="polite"></div>
+          <div id="productTableWrap" class="table-wrap hidden">
+            <table>
+              <thead><tr><th>Product</th><th>SKU / Barcode</th><th>Category</th><th>Unit</th><th>Selling price</th><th>Stock tracking</th><th>Status</th><th id="productActionsHeading">Actions</th></tr></thead>
+              <tbody id="productTableBody"></tbody>
+            </table>
+          </div>
+          <p id="emptyProducts" class="note hidden">No products have been registered yet.</p>
+        </div>
+
+        <div id="productEditor" class="section-divider hidden">
+          <h3 id="productEditorTitle">Register a product</h3>
+          <p class="sub">Enter the product details. Cost price is collected only through the secure owner/manager RPC and is never exposed in the catalogue response.</p>
+          <form id="productForm">
+            <input id="editingProductId" type="hidden">
+            <div class="filter-grid">
+              <div><label for="productName">Product name</label><input id="productName" type="text" maxlength="160" required></div>
+              <div><label for="productCategory">Category (optional)</label><select id="productCategory"><option value="">No category</option></select></div>
+              <div><label for="productSku">SKU (optional)</label><input id="productSku" type="text" maxlength="80"></div>
+              <div><label for="productBarcode">Barcode (optional)</label><input id="productBarcode" type="text" maxlength="100"></div>
+              <div><label for="productUnit">Unit of measure</label><input id="productUnit" type="text" maxlength="30" required value="piece" placeholder="piece, packet, kg, litre"></div>
+              <div><label for="productCost">Cost price</label><input id="productCost" type="number" min="0" step="0.01" required></div>
+              <div><label for="productSelling">Selling price</label><input id="productSelling" type="number" min="0" step="0.01" required></div>
+              <div><label for="productTrackStock">Track stock</label><select id="productTrackStock"><option value="true">Yes</option><option value="false">No (service / non-stock item)</option></select></div>
+            </div>
+            <label for="productDescription">Description (optional)</label>
+            <textarea id="productDescription" maxlength="1000" placeholder="Additional product details"></textarea>
+            <div class="actions"><button id="saveProductButton" type="submit">Save product</button><button class="secondary" id="cancelProductEditButton" type="button">Cancel</button></div>
+          </form>
+          <div id="productFormMessage" class="status hidden" role="status" aria-live="polite"></div>
+        </div>
+        <div id="newProductLauncher" class="actions hidden"><button id="newProductButton" type="button">Register a product</button></div>
+        <p class="note">New product registration does not automatically add stock. Use the stock receiving workflow to record opening or purchased quantities with a reason and reference.</p>
       </section>
     </section>
   </main>
@@ -260,40 +271,43 @@
     const reportButton = document.getElementById("reportButton");
     const inventoryButton = document.getElementById("inventoryButton");
     const movementButton = document.getElementById("movementButton");
+    const categoryButton = document.getElementById("categoryButton");
+    const saveProductButton = document.getElementById("saveProductButton");
 
     let checkingMembership = false;
+    let currentRole = "";
+    let categoryCache = [];
+    let productCache = [];
 
     function message(id, value, type = "info") {
       const el = document.getElementById(id);
       el.textContent = value;
       el.className = `status ${type}`;
     }
-
     function clear(id) {
       const el = document.getElementById(id);
       el.textContent = "";
       el.className = "status hidden";
     }
-
     function showSignedOut() {
       authCard.classList.remove("hidden");
       businessCard.classList.add("hidden");
       registeredCard.classList.add("hidden");
       registeredCard.dataset.businessId = "";
+      currentRole = "";
     }
-
     function showRegistration(user) {
       authCard.classList.add("hidden");
       registeredCard.classList.add("hidden");
       businessCard.classList.remove("hidden");
       document.getElementById("signedInEmail").textContent = user.email || "Signed-in account";
     }
-
     function showRegistered(user, membership, business, branch) {
       authCard.classList.add("hidden");
       businessCard.classList.add("hidden");
       registeredCard.classList.remove("hidden");
       registeredCard.dataset.businessId = membership.business_id;
+      currentRole = membership.role || "";
       document.getElementById("registeredEmail").textContent = user.email || "Signed-in account";
       document.getElementById("registeredBusinessName").textContent = business.business_name || "—";
       document.getElementById("registeredBusinessType").textContent = business.business_type || "—";
@@ -301,310 +315,353 @@
       document.getElementById("registeredRole").textContent = membership.role || "—";
       document.getElementById("registeredBranch").textContent = branch?.branch_name || "No branch found";
       document.getElementById("registeredBranchStatus").textContent = branch ? (branch.is_active ? "Active" : "Inactive") : "Not found";
+      configureCatalogRole();
+      initialiseReportDates();
+      loadCatalog();
     }
-
     function nairobiDateString() {
-      const parts = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Africa/Nairobi", year: "numeric", month: "2-digit", day: "2-digit"
-      }).formatToParts(new Date());
+      const parts = new Intl.DateTimeFormat("en-CA", { timeZone:"Africa/Nairobi", year:"numeric", month:"2-digit", day:"2-digit" }).formatToParts(new Date());
       const values = {};
       for (const part of parts) if (part.type !== "literal") values[part.type] = part.value;
       return `${values.year}-${values.month}-${values.day}`;
     }
-
     function initialiseReportDates() {
       const today = nairobiDateString();
       if (!document.getElementById("reportStartDate").value) document.getElementById("reportStartDate").value = today;
       if (!document.getElementById("reportEndDate").value) document.getElementById("reportEndDate").value = today;
     }
-
-    function getBusinessId() {
-      return registeredCard.dataset.businessId || "";
-    }
-
+    function getBusinessId() { return registeredCard.dataset.businessId || ""; }
     async function requireSession() {
       const { data, error } = await supabase.auth.getSession();
       if (error) throw error;
       if (!data.session?.user) throw new Error("Your session has expired. Please sign in again.");
       return data.session.user;
     }
-
     function setBusy(button, busy, busyText, normalText) {
       button.disabled = busy;
       button.textContent = busy ? busyText : normalText;
     }
-
-    async function runReportTest(event) {
-      event.preventDefault();
-      clear("reportMessage");
-      const output = document.getElementById("reportOutput");
-      const json = document.getElementById("reportJson");
-      output.classList.add("hidden");
-      json.textContent = "";
-
-      const businessId = getBusinessId();
-      const startDate = document.getElementById("reportStartDate").value;
-      const endDate = document.getElementById("reportEndDate").value;
-      const branchId = document.getElementById("reportBranchId").value.trim() || null;
-
-      if (!businessId) return message("reportMessage", "Business information is unavailable. Refresh and sign in again.", "error");
-      if (!startDate || !endDate) return message("reportMessage", "Please select both reporting dates.", "error");
-      if (startDate > endDate) return message("reportMessage", "The start date cannot be later than the end date.", "error");
-
-      const days = Math.round((new Date(`${endDate}T00:00:00Z`) - new Date(`${startDate}T00:00:00Z`)) / 86400000) + 1;
-      if (days > 366) return message("reportMessage", "Please select no more than 366 calendar days.", "error");
-
-      setBusy(reportButton, true, "Running report…", "Run sales report access test");
-      try {
-        await requireSession();
-        const { data, error } = await supabase.rpc("rf_get_business_report", {
-          p_business_id: businessId, p_start_date: startDate, p_end_date: endDate, p_branch_id: branchId
-        });
-        if (error) throw error;
-        json.textContent = JSON.stringify(data, null, 2);
-        output.classList.remove("hidden");
-        message("reportMessage", "Sales report returned successfully. Review the fields below for your role.", "success");
-      } catch (error) {
-        message("reportMessage", `Reporting test failed: ${error.message || "Unknown error"}`, "error");
-      } finally {
-        setBusy(reportButton, false, "", "Run sales report access test");
-      }
-    }
-
-    async function runInventoryReport(event) {
-      event.preventDefault();
-      clear("inventoryMessage");
-      const output = document.getElementById("inventoryOutput");
-      const json = document.getElementById("inventoryJson");
-      output.classList.add("hidden");
-      json.textContent = "";
-
-      const businessId = getBusinessId();
-      const branchInput = document.getElementById("inventoryBranchId").value.trim();
-      const search = document.getElementById("inventorySearch").value.trim();
-      const lowOnly = document.getElementById("inventoryLowOnly").value === "true";
-
-      if (!businessId) return message("inventoryMessage", "Business information is unavailable. Refresh and sign in again.", "error");
-      if (branchInput && !isUuid(branchInput)) return message("inventoryMessage", "Please enter a valid branch UUID, or leave the field blank.", "error");
-
-      setBusy(inventoryButton, true, "Loading inventory…", "Load inventory");
-      try {
-        await requireSession();
-        const { data, error } = await supabase.rpc("rf_get_inventory_report", {
-          p_business_id: businessId,
-          p_branch_id: branchInput || null,
-          p_search: search || null,
-          p_low_stock_only: lowOnly
-        });
-        if (error) throw error;
-        json.textContent = JSON.stringify(data, null, 2);
-        output.classList.remove("hidden");
-        message("inventoryMessage", `Inventory report loaded. ${data.product_count ?? 0} product-branch record(s); ${data.low_stock_count ?? 0} low-stock record(s).`, "success");
-      } catch (error) {
-        message("inventoryMessage", `Inventory report failed: ${error.message || "Unknown error"}`, "error");
-      } finally {
-        setBusy(inventoryButton, false, "", "Load inventory");
-      }
-    }
-
-    async function runMovementReport(event) {
-      event.preventDefault();
-      clear("movementMessage");
-      const output = document.getElementById("movementOutput");
-      const json = document.getElementById("movementJson");
-      output.classList.add("hidden");
-      json.textContent = "";
-
-      const businessId = getBusinessId();
-      const branchInput = document.getElementById("movementBranchId").value.trim();
-      const productInput = document.getElementById("movementProductId").value.trim();
-      const movementType = document.getElementById("movementType").value || null;
-      const startDate = document.getElementById("movementStartDate").value || null;
-      const endDate = document.getElementById("movementEndDate").value || null;
-
-      if (!businessId) return message("movementMessage", "Business information is unavailable. Refresh and sign in again.", "error");
-      if (branchInput && !isUuid(branchInput)) return message("movementMessage", "Please enter a valid branch UUID, or leave the field blank.", "error");
-      if (productInput && !isUuid(productInput)) return message("movementMessage", "Please enter a valid product UUID, or leave the field blank.", "error");
-      if (startDate && endDate && startDate > endDate) return message("movementMessage", "The start date cannot be later than the end date.", "error");
-
-      setBusy(movementButton, true, "Loading history…", "Load movement history");
-      try {
-        await requireSession();
-        const { data, error } = await supabase.rpc("rf_get_stock_movement_report", {
-          p_business_id: businessId,
-          p_branch_id: branchInput || null,
-          p_product_id: productInput || null,
-          p_movement_type: movementType,
-          p_start_date: startDate,
-          p_end_date: endDate
-        });
-        if (error) throw error;
-        json.textContent = JSON.stringify(data, null, 2);
-        output.classList.remove("hidden");
-        message("movementMessage", `Movement history loaded. ${data.movement_count ?? 0} movement record(s).`, "success");
-      } catch (error) {
-        message("movementMessage", `Movement history failed: ${error.message || "Unknown error"}`, "error");
-      } finally {
-        setBusy(movementButton, false, "", "Load movement history");
-      }
-    }
-
     function isUuid(value) {
       return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
     }
 
-    async function loadAccount(user) {
-      if (!user) {
-        showSignedOut();
-        return;
-      }
-
-      document.getElementById("signedInEmail").textContent = user.email || "Signed-in account";
-      document.getElementById("registeredEmail").textContent = user.email || "Signed-in account";
-      authCard.classList.add("hidden");
-      businessCard.classList.remove("hidden");
-      registeredCard.classList.add("hidden");
-
-      if (checkingMembership) return;
-      checkingMembership = true;
-
+    async function runReportTest(event) {
+      event.preventDefault(); clear("reportMessage");
+      const output = document.getElementById("reportOutput"), json = document.getElementById("reportJson");
+      output.classList.add("hidden"); json.textContent = "";
+      const businessId = getBusinessId(), startDate = document.getElementById("reportStartDate").value, endDate = document.getElementById("reportEndDate").value;
+      const branchId = document.getElementById("reportBranchId").value.trim() || null;
+      if (!businessId) return message("reportMessage", "Business information is unavailable. Refresh and sign in again.", "error");
+      if (!startDate || !endDate) return message("reportMessage", "Please select both reporting dates.", "error");
+      if (startDate > endDate) return message("reportMessage", "The start date cannot be later than the end date.", "error");
+      const days = Math.round((new Date(`${endDate}T00:00:00Z`) - new Date(`${startDate}T00:00:00Z`)) / 86400000) + 1;
+      if (days > 366) return message("reportMessage", "Please select no more than 366 calendar days.", "error");
+      setBusy(reportButton, true, "Running report…", "Run sales report access test");
       try {
-        const { data: memberships, error: memberError } = await supabase
-          .from("rf_business_members")
-          .select("business_id, role")
-          .eq("user_id", user.id);
-        if (memberError) throw memberError;
+        await requireSession();
+        const { data, error } = await supabase.rpc("rf_get_business_report", { p_business_id:businessId, p_start_date:startDate, p_end_date:endDate, p_branch_id:branchId });
+        if (error) throw error;
+        json.textContent = JSON.stringify(data, null, 2); output.classList.remove("hidden");
+        message("reportMessage", "Sales report returned successfully. Review the fields below for your role.", "success");
+      } catch (error) { message("reportMessage", `Reporting test failed: ${error.message || "Unknown error"}`, "error"); }
+      finally { setBusy(reportButton, false, "", "Run sales report access test"); }
+    }
 
-        if (!memberships || memberships.length === 0) {
-          showRegistration(user);
-          return;
-        }
+    async function runInventoryReport(event) {
+      event.preventDefault(); clear("inventoryMessage");
+      const output = document.getElementById("inventoryOutput"), json = document.getElementById("inventoryJson");
+      output.classList.add("hidden"); json.textContent = "";
+      const businessId = getBusinessId(), branchInput = document.getElementById("inventoryBranchId").value.trim();
+      const search = document.getElementById("inventorySearch").value.trim(), lowOnly = document.getElementById("inventoryLowOnly").value === "true";
+      if (!businessId) return message("inventoryMessage", "Business information is unavailable. Refresh and sign in again.", "error");
+      if (branchInput && !isUuid(branchInput)) return message("inventoryMessage", "Please enter a valid branch UUID, or leave the field blank.", "error");
+      setBusy(inventoryButton, true, "Loading inventory…", "Load inventory");
+      try {
+        await requireSession();
+        const { data, error } = await supabase.rpc("rf_get_inventory_report", { p_business_id:businessId, p_branch_id:branchInput || null, p_search:search || null, p_low_stock_only:lowOnly });
+        if (error) throw error;
+        json.textContent = JSON.stringify(data, null, 2); output.classList.remove("hidden");
+        message("inventoryMessage", `Inventory report loaded. ${data.product_count ?? 0} product-branch record(s); ${data.low_stock_count ?? 0} low-stock record(s).`, "success");
+      } catch (error) { message("inventoryMessage", `Inventory report failed: ${error.message || "Unknown error"}`, "error"); }
+      finally { setBusy(inventoryButton, false, "", "Load inventory"); }
+    }
 
-        const membership = memberships[0];
-        const { data: business, error: businessError } = await supabase
-          .from("rf_businesses")
-          .select("business_name, business_type, country")
-          .eq("id", membership.business_id)
-          .single();
-        if (businessError) throw businessError;
+    async function runMovementReport(event) {
+      event.preventDefault(); clear("movementMessage");
+      const output = document.getElementById("movementOutput"), json = document.getElementById("movementJson");
+      output.classList.add("hidden"); json.textContent = "";
+      const businessId = getBusinessId(), branchInput = document.getElementById("movementBranchId").value.trim(), productInput = document.getElementById("movementProductId").value.trim();
+      const movementType = document.getElementById("movementType").value || null, startDate = document.getElementById("movementStartDate").value || null, endDate = document.getElementById("movementEndDate").value || null;
+      if (!businessId) return message("movementMessage", "Business information is unavailable. Refresh and sign in again.", "error");
+      if (branchInput && !isUuid(branchInput)) return message("movementMessage", "Please enter a valid branch UUID, or leave the field blank.", "error");
+      if (productInput && !isUuid(productInput)) return message("movementMessage", "Please enter a valid product UUID, or leave the field blank.", "error");
+      if (startDate && endDate && startDate > endDate) return message("movementMessage", "The start date cannot be later than the end date.", "error");
+      setBusy(movementButton, true, "Loading history…", "Load movement history");
+      try {
+        await requireSession();
+        const { data, error } = await supabase.rpc("rf_get_stock_movement_report", { p_business_id:businessId, p_branch_id:branchInput || null, p_product_id:productInput || null, p_movement_type:movementType, p_start_date:startDate, p_end_date:endDate });
+        if (error) throw error;
+        json.textContent = JSON.stringify(data, null, 2); output.classList.remove("hidden");
+        message("movementMessage", `Movement history loaded. ${data.movement_count ?? 0} movement record(s).`, "success");
+      } catch (error) { message("movementMessage", `Movement history failed: ${error.message || "Unknown error"}`, "error"); }
+      finally { setBusy(movementButton, false, "", "Load movement history"); }
+    }
 
-        const { data: branch, error: branchError } = await supabase
-          .from("rf_branches")
-          .select("branch_name, is_active")
-          .eq("business_id", membership.business_id)
-          .order("created_at", { ascending: true })
-          .limit(1)
-          .maybeSingle();
-        if (branchError) throw branchError;
+    function configureCatalogRole() {
+      const canManage = ["owner", "manager"].includes(currentRole);
+      document.getElementById("categoryManagement").classList.toggle("hidden", !canManage);
+      document.getElementById("productEditor").classList.add("hidden");
+      document.getElementById("newProductLauncher").classList.toggle("hidden", !canManage);
+      document.getElementById("catalogReadOnlyNote").classList.toggle("hidden", canManage);
+      document.getElementById("productActionsHeading").classList.toggle("hidden", !canManage);
+    }
 
-        showRegistered(user, membership, business, branch);
-        initialiseReportDates();
+    async function loadCatalog() {
+      const businessId = getBusinessId();
+      if (!businessId) return;
+      clear("productListMessage");
+      try {
+        await requireSession();
+        const [categoryResult, productResult] = await Promise.all([
+          supabase.from("rf_categories").select("id,category_name").eq("business_id", businessId).order("category_name"),
+          supabase.from("rf_products").select("id,business_id,category_id,product_name,sku,barcode,description,unit_of_measure,selling_price,track_stock,is_active,created_at,updated_at").eq("business_id", businessId).order("product_name")
+        ]);
+        if (categoryResult.error) throw categoryResult.error;
+        if (productResult.error) throw productResult.error;
+        categoryCache = categoryResult.data || [];
+        productCache = productResult.data || [];
+        populateCategorySelect();
+        renderProducts();
+        message("productListMessage", `Catalogue loaded: ${productCache.length} product(s) and ${categoryCache.length} categor${categoryCache.length === 1 ? "y" : "ies"}.`, "success");
       } catch (error) {
-        showRegistration(user);
-        message("businessMessage", `We could not verify your existing business membership: ${error.message}. Do not submit another registration. Refresh and try again, or share this error.`, "error");
-      } finally {
-        checkingMembership = false;
+        message("productListMessage", `Could not load product catalogue: ${error.message || "Unknown error"}`, "error");
       }
     }
 
-    document.getElementById("loginForm").addEventListener("submit", async (event) => {
-      event.preventDefault();
-      clear("authMessage");
-      setBusy(loginButton, true, "Signing in…", "Sign in securely");
+    function populateCategorySelect(selected = "") {
+      const select = document.getElementById("productCategory");
+      select.replaceChildren();
+      const none = document.createElement("option"); none.value = ""; none.textContent = "No category"; select.append(none);
+      for (const category of categoryCache) {
+        const option = document.createElement("option"); option.value = category.id; option.textContent = category.category_name; select.append(option);
+      }
+      select.value = selected || "";
+    }
+
+    function renderProducts() {
+      const body = document.getElementById("productTableBody"), wrap = document.getElementById("productTableWrap"), empty = document.getElementById("emptyProducts");
+      body.replaceChildren();
+      const canManage = ["owner", "manager"].includes(currentRole);
+      document.getElementById("productActionsHeading").classList.toggle("hidden", !canManage);
+      if (!productCache.length) { wrap.classList.add("hidden"); empty.classList.remove("hidden"); return; }
+      empty.classList.add("hidden"); wrap.classList.remove("hidden");
+      for (const product of productCache) {
+        const category = categoryCache.find(c => c.id === product.category_id);
+        const tr = document.createElement("tr");
+        const values = [
+          product.product_name || "—",
+          [product.sku, product.barcode].filter(Boolean).join(" / ") || "—",
+          category?.category_name || "—",
+          product.unit_of_measure || "—",
+          Number(product.selling_price || 0).toFixed(2),
+          product.track_stock ? "Yes" : "No",
+          product.is_active ? "Active" : "Inactive"
+        ];
+        for (const value of values) { const td = document.createElement("td"); td.textContent = value; tr.append(td); }
+        const statusCell = tr.children[6]; statusCell.textContent = "";
+        const pill = document.createElement("span"); pill.className = `pill${product.is_active ? "" : " off"}`; pill.textContent = product.is_active ? "Active" : "Inactive"; statusCell.append(pill);
+        if (canManage) {
+          const actions = document.createElement("td");
+          const edit = document.createElement("button"); edit.type = "button"; edit.className = "secondary"; edit.textContent = "Edit"; edit.addEventListener("click", () => beginProductEdit(product.id));
+          const toggle = document.createElement("button"); toggle.type = "button"; toggle.className = product.is_active ? "danger" : "secondary"; toggle.textContent = product.is_active ? "Deactivate" : "Activate"; toggle.addEventListener("click", () => toggleProduct(product));
+          actions.append(edit, toggle); tr.append(actions);
+        }
+        body.append(tr);
+      }
+    }
+
+    async function createCategory(event) {
+      event.preventDefault(); clear("categoryMessage");
+      const name = document.getElementById("newCategoryName").value.trim();
+      if (name.length < 2) return message("categoryMessage", "Enter a category name with at least two characters.", "error");
+      setBusy(categoryButton, true, "Creating…", "Create category");
       try {
-        const email = document.getElementById("email").value.trim();
-        const password = document.getElementById("password").value;
+        const { data, error } = await supabase.rpc("rf_create_category", { p_business_id:getBusinessId(), p_category_name:name });
+        if (error) throw error;
+        document.getElementById("newCategoryName").value = "";
+        await loadCatalog();
+        message("categoryMessage", `Category created successfully. ID: ${data}`, "success");
+      } catch (error) { message("categoryMessage", `Category creation failed: ${error.message || "Unknown error"}`, "error"); }
+      finally { setBusy(categoryButton, false, "", "Create category"); }
+    }
+
+    function openProductEditor(product = null) {
+      clear("productFormMessage");
+      document.getElementById("productEditor").classList.remove("hidden");
+      document.getElementById("productEditorTitle").textContent = product ? "Edit product" : "Register a product";
+      document.getElementById("editingProductId").value = product?.id || "";
+      document.getElementById("productName").value = product?.product_name || "";
+      populateCategorySelect(product?.category_id || "");
+      document.getElementById("productSku").value = product?.sku || "";
+      document.getElementById("productBarcode").value = product?.barcode || "";
+      document.getElementById("productUnit").value = product?.unit_of_measure || "piece";
+      document.getElementById("productCost").value = "";
+      document.getElementById("productSelling").value = product?.selling_price ?? "";
+      document.getElementById("productTrackStock").value = String(product?.track_stock ?? true);
+      document.getElementById("productDescription").value = product?.description || "";
+      document.getElementById("productCost").required = !product;
+      if (product) {
+        document.getElementById("productCost").placeholder = "Required to update cost";
+        message("productFormMessage", "For security, the existing cost price is not read back into the page. Enter the new cost price to update this product.", "info");
+      } else {
+        document.getElementById("productCost").placeholder = "";
+      }
+      document.getElementById("productEditor").scrollIntoView({ behavior:"smooth", block:"start" });
+    }
+
+    function beginProductEdit(productId) {
+      const product = productCache.find(p => p.id === productId);
+      if (product) openProductEditor(product);
+    }
+
+    async function saveProduct(event) {
+      event.preventDefault(); clear("productFormMessage");
+      const businessId = getBusinessId(), productId = document.getElementById("editingProductId").value || null;
+      const productName = document.getElementById("productName").value.trim();
+      const categoryId = document.getElementById("productCategory").value || null;
+      const sku = document.getElementById("productSku").value.trim() || null;
+      const barcode = document.getElementById("productBarcode").value.trim() || null;
+      const description = document.getElementById("productDescription").value.trim() || null;
+      const unit = document.getElementById("productUnit").value.trim();
+      const costText = document.getElementById("productCost").value;
+      const sellingText = document.getElementById("productSelling").value;
+      const trackStock = document.getElementById("productTrackStock").value === "true";
+      if (productName.length < 2) return message("productFormMessage", "Product name must contain at least two characters.", "error");
+      if (!unit) return message("productFormMessage", "Enter a unit of measure.", "error");
+      if (sellingText === "" || !Number.isFinite(Number(sellingText)) || Number(sellingText) < 0) return message("productFormMessage", "Enter a valid non-negative selling price.", "error");
+      if (costText === "" || !Number.isFinite(Number(costText)) || Number(costText) < 0) return message("productFormMessage", "Enter a valid non-negative cost price. Existing cost prices are not automatically loaded.", "error");
+      setBusy(saveProductButton, true, "Saving…", "Save product");
+      try {
+        let data, error;
+        if (productId) {
+          ({ data, error } = await supabase.rpc("rf_update_product", {
+            p_business_id:businessId, p_product_id:productId, p_product_name:productName, p_category_id:categoryId,
+            p_sku:sku, p_barcode:barcode, p_description:description, p_unit_of_measure:unit,
+            p_cost_price:Number(costText), p_selling_price:Number(sellingText), p_track_stock:trackStock
+          }));
+        } else {
+          ({ data, error } = await supabase.rpc("rf_create_product", {
+            p_business_id:businessId, p_product_name:productName, p_category_id:categoryId,
+            p_sku:sku, p_barcode:barcode, p_description:description, p_unit_of_measure:unit,
+            p_cost_price:Number(costText), p_selling_price:Number(sellingText), p_track_stock:trackStock
+          }));
+        }
+        if (error) throw error;
+        document.getElementById("productEditor").classList.add("hidden");
+        document.getElementById("productForm").reset();
+        document.getElementById("productUnit").value = "piece";
+        await loadCatalog();
+        message("productListMessage", productId ? "Product updated successfully." : `Product created successfully. ID: ${data}`, "success");
+      } catch (error) { message("productFormMessage", `Product save failed: ${error.message || "Unknown error"}`, "error"); }
+      finally { setBusy(saveProductButton, false, "", "Save product"); }
+    }
+
+    async function toggleProduct(product) {
+      const next = !product.is_active;
+      if (!confirm(`${next ? "Activate" : "Deactivate"} "${product.product_name}"?`)) return;
+      try {
+        const { data, error } = await supabase.rpc("rf_set_product_active", { p_business_id:getBusinessId(), p_product_id:product.id, p_is_active:next });
+        if (error) throw error;
+        await loadCatalog();
+        message("productListMessage", `Product ${next ? "activated" : "deactivated"} successfully.`, "success");
+      } catch (error) { message("productListMessage", `Could not change product status: ${error.message || "Unknown error"}`, "error"); }
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (event) => {
+      event.preventDefault(); clear("authMessage"); setBusy(loginButton, true, "Signing in…", "Sign in securely");
+      try {
+        const email = document.getElementById("email").value.trim(), password = document.getElementById("password").value;
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         document.getElementById("password").value = "";
         await loadAccount(data.user);
-      } catch (error) {
-        message("authMessage", error.message || "Sign-in failed. Check your credentials and try again.", "error");
-      } finally {
-        setBusy(loginButton, false, "", "Sign in securely");
-      }
+      } catch (error) { message("authMessage", error.message || "Sign-in failed. Check your credentials and try again.", "error"); }
+      finally { setBusy(loginButton, false, "", "Sign in securely"); }
     });
 
     document.getElementById("businessForm").addEventListener("submit", async (event) => {
-      event.preventDefault();
-      clear("businessMessage");
-      setBusy(registerButton, true, "Checking and registering…", "Register business");
+      event.preventDefault(); clear("businessMessage"); setBusy(registerButton, true, "Checking and registering…", "Register business");
       try {
         const user = await requireSession();
-        const { data: existing, error: existingError } = await supabase
-          .from("rf_business_members")
-          .select("business_id")
-          .eq("user_id", user.id)
-          .limit(1);
+        const { data:existing, error:existingError } = await supabase.from("rf_business_members").select("business_id").eq("user_id", user.id).limit(1);
         if (existingError) throw existingError;
-
-        if (existing && existing.length) {
-          await loadAccount(user);
-          return;
-        }
-
-        const businessName = document.getElementById("businessName").value.trim();
-        const businessType = document.getElementById("businessType").value;
-        const country = document.getElementById("country").value.trim();
-        const { data, error } = await supabase.rpc("rf_create_business", {
-          p_business_name: businessName, p_business_type: businessType, p_country: country
-        });
+        if (existing?.length) { await loadAccount(user); return; }
+        const businessName = document.getElementById("businessName").value.trim(), businessType = document.getElementById("businessType").value, country = document.getElementById("country").value.trim();
+        const { data, error } = await supabase.rpc("rf_create_business", { p_business_name:businessName, p_business_type:businessType, p_country:country });
         if (error) throw error;
         message("businessMessage", `Business registration completed. Business ID: ${data}`, "success");
         await loadAccount(user);
-      } catch (error) {
-        message("businessMessage", `${error.message || "Registration failed."} If you are unsure whether it completed, refresh before trying again.`, "error");
-      } finally {
-        setBusy(registerButton, false, "", "Register business");
-      }
+      } catch (error) { message("businessMessage", `${error.message || "Registration failed."} If you are unsure whether it completed, refresh before trying again.`, "error"); }
+      finally { setBusy(registerButton, false, "", "Register business"); }
     });
 
     document.getElementById("reportForm").addEventListener("submit", runReportTest);
     document.getElementById("inventoryForm").addEventListener("submit", runInventoryReport);
     document.getElementById("movementForm").addEventListener("submit", runMovementReport);
+    document.getElementById("categoryForm").addEventListener("submit", createCategory);
+    document.getElementById("productForm").addEventListener("submit", saveProduct);
+    document.getElementById("newProductButton").addEventListener("click", () => openProductEditor());
+    document.getElementById("cancelProductEditButton").addEventListener("click", () => document.getElementById("productEditor").classList.add("hidden"));
+    document.getElementById("refreshProductsButton").addEventListener("click", loadCatalog);
 
     document.getElementById("clearInventoryButton").addEventListener("click", () => {
-      document.getElementById("inventoryBranchId").value = "";
-      document.getElementById("inventorySearch").value = "";
-      document.getElementById("inventoryLowOnly").value = "false";
-      clear("inventoryMessage");
-      document.getElementById("inventoryOutput").classList.add("hidden");
-      document.getElementById("inventoryJson").textContent = "";
+      document.getElementById("inventoryBranchId").value = ""; document.getElementById("inventorySearch").value = ""; document.getElementById("inventoryLowOnly").value = "false";
+      clear("inventoryMessage"); document.getElementById("inventoryOutput").classList.add("hidden"); document.getElementById("inventoryJson").textContent = "";
     });
-
     document.getElementById("clearMovementButton").addEventListener("click", () => {
-      document.getElementById("movementBranchId").value = "";
-      document.getElementById("movementProductId").value = "";
-      document.getElementById("movementType").value = "";
-      document.getElementById("movementStartDate").value = "";
-      document.getElementById("movementEndDate").value = "";
-      clear("movementMessage");
-      document.getElementById("movementOutput").classList.add("hidden");
-      document.getElementById("movementJson").textContent = "";
+      document.getElementById("movementBranchId").value = ""; document.getElementById("movementProductId").value = ""; document.getElementById("movementType").value = "";
+      document.getElementById("movementStartDate").value = ""; document.getElementById("movementEndDate").value = "";
+      clear("movementMessage"); document.getElementById("movementOutput").classList.add("hidden"); document.getElementById("movementJson").textContent = "";
     });
 
     async function signOut() {
       const { error } = await supabase.auth.signOut();
       if (error) {
-        if (!registeredCard.classList.contains("hidden")) {
-          document.getElementById("registeredStatus").textContent = error.message;
-        } else {
-          message("businessMessage", error.message, "error");
-        }
+        if (!registeredCard.classList.contains("hidden")) document.getElementById("registeredStatus").textContent = error.message;
+        else message("businessMessage", error.message, "error");
         return;
       }
       showSignedOut();
     }
-
     document.getElementById("signOutButton").addEventListener("click", signOut);
     document.getElementById("registeredSignOutButton").addEventListener("click", signOut);
 
-    const { data: initial } = await supabase.auth.getSession();
-    await loadAccount(initial.session?.user || null);
+    async function loadAccount(user) {
+      if (!user) { showSignedOut(); return; }
+      document.getElementById("signedInEmail").textContent = user.email || "Signed-in account";
+      document.getElementById("registeredEmail").textContent = user.email || "Signed-in account";
+      authCard.classList.add("hidden"); businessCard.classList.remove("hidden"); registeredCard.classList.add("hidden");
+      if (checkingMembership) return;
+      checkingMembership = true;
+      try {
+        const { data:memberships, error:memberError } = await supabase.from("rf_business_members").select("business_id,role").eq("user_id", user.id);
+        if (memberError) throw memberError;
+        if (!memberships?.length) { showRegistration(user); return; }
+        const membership = memberships[0];
+        const { data:business, error:businessError } = await supabase.from("rf_businesses").select("business_name,business_type,country").eq("id", membership.business_id).single();
+        if (businessError) throw businessError;
+        const { data:branch, error:branchError } = await supabase.from("rf_branches").select("branch_name,is_active").eq("business_id", membership.business_id).order("created_at", { ascending:true }).limit(1).maybeSingle();
+        if (branchError) throw branchError;
+        showRegistered(user, membership, business, branch);
+      } catch (error) {
+        showRegistration(user);
+        message("businessMessage", `We could not verify your existing business membership: ${error.message}. Do not submit another registration. Refresh and try again, or share this error.`, "error");
+      } finally { checkingMembership = false; }
+    }
 
-    supabase.auth.onAuthStateChange((_event, session) => {
-      setTimeout(() => loadAccount(session?.user || null), 0);
-    });
+    const { data:initial } = await supabase.auth.getSession();
+    await loadAccount(initial.session?.user || null);
+    supabase.auth.onAuthStateChange((_event, session) => { setTimeout(() => loadAccount(session?.user || null), 0); });
   </script>
 </body>
 </html>
