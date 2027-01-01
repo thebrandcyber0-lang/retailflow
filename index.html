@@ -34,6 +34,10 @@
     .row { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
     .row button { margin-top:0; }
     .hidden { display:none!important; }
+    body.auth-pending #authCard { display:none!important; }
+    .session-loading { text-align:center; padding:28px 20px; }
+    .session-loading .spinner { width:25px; height:25px; margin:0 auto 12px; border:3px solid #dbeafe; border-top-color:var(--blue); border-radius:50%; animation:rf-spin .8s linear infinite; }
+    @keyframes rf-spin { to { transform:rotate(360deg); } }
     .status { border-radius:9px; padding:12px 14px; margin-top:14px; font-size:.9rem; line-height:1.5; overflow-wrap:anywhere; }
     .status.info { background:#eff6ff; color:#1e40af; }
     .status.success { background:#ecfdf3; color:var(--green); }
@@ -87,7 +91,7 @@
     }
   </style>
 </head>
-<body>
+<body class="auth-pending">
   <header>
     <div class="brand">Retail<span>Flow</span></div>
     <p>Business management, made simpler.</p>
@@ -97,6 +101,12 @@
     <section class="intro">
       <h1>Manage your business</h1>
       <p>Sign in to access your RetailFlow business, inventory visibility and secure reports.</p>
+    </section>
+
+    <section class="card session-loading" id="sessionLoadingCard" role="status" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <strong id="sessionLoadingTitle">Restoring your secure session…</strong>
+      <p class="sub" id="sessionLoadingText" style="margin:8px 0 0">Please wait while RetailFlow checks your sign-in.</p>
     </section>
 
     <section class="card" id="authCard">
@@ -498,6 +508,10 @@
       clearAccountData(true);
       registeredCard.classList.add("hidden");
       businessCard.classList.add("hidden");
+      document.body.classList.add("auth-pending");
+      document.getElementById("sessionLoadingCard").classList.remove("hidden");
+      document.getElementById("sessionLoadingTitle").textContent = user ? "Signing you in securely…" : "Signing out securely…";
+      document.getElementById("sessionLoadingText").textContent = "Please wait while RetailFlow prepares your account.";
       authCard.classList.toggle("hidden", !!user);
       if (user) {
         document.getElementById("signedInEmail").textContent = user.email || "Signed-in account";
@@ -516,6 +530,8 @@
 
     function showSignedOut() {
       clearAccountData(true);
+      document.body.classList.remove("auth-pending");
+      document.getElementById("sessionLoadingCard").classList.add("hidden");
       authCard.classList.remove("hidden");
       businessCard.classList.add("hidden");
       registeredCard.classList.add("hidden");
@@ -523,6 +539,8 @@
 
     function showRegistration(user) {
       clearAccountData(false);
+      document.body.classList.remove("auth-pending");
+      document.getElementById("sessionLoadingCard").classList.add("hidden");
       authCard.classList.add("hidden");
       registeredCard.classList.add("hidden");
       businessCard.classList.remove("hidden");
@@ -558,6 +576,8 @@
       if (generation !== authGeneration || user.id !== activeUserId || membership.business_id !== activeBusinessId) return;
       restorePageDraft();
       accountReady = true;
+      document.body.classList.remove("auth-pending");
+      document.getElementById("sessionLoadingCard").classList.add("hidden");
     }
     function nairobiDateString() {
       const parts = new Intl.DateTimeFormat("en-CA", { timeZone:"Africa/Nairobi", year:"numeric", month:"2-digit", day:"2-digit" }).formatToParts(new Date());
@@ -1200,9 +1220,13 @@
         for (const request of (data || [])) {
           const tr=document.createElement("tr");
           const date = new Date(request.requested_at).toLocaleString();
-          for (const value of [date, request.customer_name || request.customer_phone || "—", money(request.total_amount), money(request.amount_paid), money(request.balance_due), request.status]) { const td=document.createElement("td");td.textContent=value;tr.append(td); }
+          const approvalExpired = request.status === "approved" && request.expires_at && new Date(request.expires_at).getTime() <= Date.now();
+          const visibleStatus = approvalExpired ? "expired" : request.status;
+          for (const value of [date, request.customer_name || request.customer_phone || "—", money(request.total_amount), money(request.amount_paid), money(request.balance_due), visibleStatus]) { const td=document.createElement("td");td.textContent=value;tr.append(td); }
           const td=document.createElement("td"), actions=document.createElement("div");actions.className="table-actions";
-          if (request.status === "pending" && ["owner","manager"].includes(currentRole)) {
+          if (approvalExpired) {
+            const span=document.createElement("span");span.className="small";span.textContent="Approval expired — request fresh approval";actions.append(span);
+          } else if (request.status === "pending" && ["owner","manager"].includes(currentRole)) {
             const approve=document.createElement("button");approve.type="button";approve.textContent="Approve";approve.addEventListener("click",()=>decideCreditRequest(request,"approve"));
             const reject=document.createElement("button");reject.type="button";reject.className="danger";reject.textContent="Reject";reject.addEventListener("click",()=>decideCreditRequest(request,"reject"));actions.append(approve,reject);
           } else if (request.status === "approved") {
@@ -1365,8 +1389,17 @@
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         document.getElementById("password").value = "";
+        document.body.classList.add("auth-pending");
+        document.getElementById("sessionLoadingCard").classList.remove("hidden");
+        document.getElementById("sessionLoadingTitle").textContent = "Signing you in securely…";
+        document.getElementById("sessionLoadingText").textContent = "Your business workspace is loading. This may take a moment.";
         await loadAccount(data.user);
-      } catch (error) { message("authMessage", error.message || "Sign-in failed. Check your credentials and try again.", "error"); }
+      } catch (error) {
+        document.body.classList.remove("auth-pending");
+        document.getElementById("sessionLoadingCard").classList.add("hidden");
+        authCard.classList.remove("hidden");
+        message("authMessage", error.message || "Sign-in failed. Check your credentials and try again.", "error");
+      }
       finally { setBusy(loginButton, false, "", "Sign in securely"); }
     });
 
