@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -152,6 +151,18 @@
               <input id="reportEndDate" type="date" required>
             </div>
           </div>
+
+          <label for="reportBranchId">Branch ID (optional)</label>
+          <input
+            id="reportBranchId"
+            type="text"
+            inputmode="text"
+            autocomplete="off"
+            placeholder="Leave blank to test all branches you can access"
+            aria-describedby="reportBranchHelp"
+          >
+          <p class="note" id="reportBranchHelp">Enter a branch UUID to test access to that specific branch. Leave this blank to request all branches your account is authorized to access.</p>
+
           <button id="reportButton" type="submit">Run reporting access test</button>
         </form>
 
@@ -161,7 +172,7 @@
           <pre id="reportJson"></pre>
         </div>
 
-        <p class="note">The test requests all branches your account is authorized to access. Cost and gross-profit fields should only be returned for owners and managers. Cashiers should not receive those fields.</p>
+        <p class="note">Cost and gross-profit fields should only be returned for owners and managers. Cashiers should not receive those fields. A request for an unassigned branch should be rejected.</p>
       </div>
     </section>
   </main>
@@ -270,6 +281,8 @@
       const businessId = registeredCard.dataset.businessId;
       const startDate = document.getElementById("reportStartDate").value;
       const endDate = document.getElementById("reportEndDate").value;
+      const branchInput = document.getElementById("reportBranchId").value.trim();
+      const branchId = branchInput || null;
 
       if (!businessId) {
         message("reportMessage", "Business information is not available. Refresh and sign in again.", "error");
@@ -311,14 +324,17 @@
           p_business_id: businessId,
           p_start_date: startDate,
           p_end_date: endDate,
-          p_branch_id: null
+          p_branch_id: branchId
         });
 
         if (error) throw error;
 
         json.textContent = JSON.stringify(data, null, 2);
         output.classList.remove("hidden");
-        message("reportMessage", "Report function responded successfully. Review the returned fields below.", "success");
+        const scope = branchId
+          ? `for the requested branch ${branchId}`
+          : "for all branches your account can access";
+        message("reportMessage", `Report function responded successfully ${scope}. Review the returned fields below.`, "success");
 
       } catch (error) {
         message(
