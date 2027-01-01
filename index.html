@@ -251,6 +251,51 @@
         <div id="newProductLauncher" class="actions hidden"><button id="newProductButton" type="button">Register a product</button></div>
         <p class="note">New product registration does not automatically add stock. Use the stock receiving workflow to record opening or purchased quantities with a reason and reference.</p>
       </section>
+
+      <section class="section-divider hidden" id="stockManagementSection">
+        <h2>Stock receiving &amp; adjustments</h2>
+        <p class="sub">Record stock received into a branch or correct an existing stock balance. Every movement requires a reason and is recorded in stock movement history.</p>
+        <div class="status info">Only owners and managers can record stock movements. Cashiers and staff cannot use these controls. The database checks branch access and stock permissions again when a request is submitted.</div>
+        <div class="filter-grid">
+          <div>
+            <label for="stockBranchSelect">Branch</label>
+            <select id="stockBranchSelect"><option value="">Load permitted branches…</option></select>
+          </div>
+          <div>
+            <label for="stockProductSelect">Stock-tracked product</label>
+            <select id="stockProductSelect"><option value="">Select a product…</option></select>
+          </div>
+        </div>
+        <div class="section-divider" style="margin-top:20px;padding-top:20px">
+          <h3>Receive stock</h3>
+          <p class="small">Use this for opening stock, purchases or deliveries. The quantity is added to the current balance.</p>
+          <form id="receiveStockForm">
+            <div class="filter-grid">
+              <div><label for="receiveQuantity">Quantity received</label><input id="receiveQuantity" type="number" min="0.001" step="0.001" required placeholder="e.g. 12"></div>
+              <div><label for="receiveReference">Reference (optional)</label><input id="receiveReference" type="text" maxlength="120" placeholder="Invoice or delivery note"></div>
+            </div>
+            <label for="receiveReason">Reason (required)</label>
+            <textarea id="receiveReason" minlength="3" maxlength="500" required placeholder="e.g. Stock received from supplier"></textarea>
+            <button id="receiveStockButton" type="submit">Receive stock</button>
+          </form>
+          <div id="receiveStockMessage" class="status hidden" role="status" aria-live="polite"></div>
+        </div>
+        <div class="section-divider" style="margin-top:20px;padding-top:20px">
+          <h3>Adjust stock</h3>
+          <p class="small">Enter a positive quantity to increase stock or a negative quantity to reduce it. The adjustment cannot make stock negative.</p>
+          <form id="adjustStockForm">
+            <div class="filter-grid">
+              <div><label for="adjustQuantity">Quantity change (+ / −)</label><input id="adjustQuantity" type="number" step="0.001" required placeholder="e.g. -2 or 5"></div>
+              <div><label for="adjustReference">Reference (optional)</label><input id="adjustReference" type="text" maxlength="120" placeholder="Adjustment reference"></div>
+            </div>
+            <label for="adjustReason">Reason (required)</label>
+            <textarea id="adjustReason" minlength="3" maxlength="500" required placeholder="e.g. Two units damaged during handling"></textarea>
+            <button id="adjustStockButton" type="submit">Record adjustment</button>
+          </form>
+          <div id="adjustStockMessage" class="status hidden" role="status" aria-live="polite"></div>
+        </div>
+        <p class="note">Receiving and adjustment entries are permanent stock movement records. Check the selected branch and product before submitting. Use the movement history section above to review each entry.</p>
+      </section>
     </section>
   </main>
 
@@ -273,11 +318,15 @@
     const movementButton = document.getElementById("movementButton");
     const categoryButton = document.getElementById("categoryButton");
     const saveProductButton = document.getElementById("saveProductButton");
+    const receiveStockButton = document.getElementById("receiveStockButton");
+    const adjustStockButton = document.getElementById("adjustStockButton");
 
     let checkingMembership = false;
     let currentRole = "";
     let categoryCache = [];
     let productCache = [];
+    let stockProductCache = [];
+    let stockBranchCache = [];
 
     function message(id, value, type = "info") {
       const el = document.getElementById(id);
@@ -319,6 +368,7 @@
       initialiseReportDates();
       restorePageDraft();
       loadCatalog();
+      configureStockManagement();
     }
     function nairobiDateString() {
       const parts = new Intl.DateTimeFormat("en-CA", { timeZone:"Africa/Nairobi", year:"numeric", month:"2-digit", day:"2-digit" }).formatToParts(new Date());
@@ -450,7 +500,6 @@
         for (const [id, value] of Object.entries(fields)) {
           const el = document.getElementById(id);
           if (!el) continue;
-          // Category options are populated from the database later; restore it again after catalogue load.
           if (id === "productCategory" && !el.querySelector(`option[value="${CSS.escape(String(value))}"]`)) continue;
           el.value = value;
         }
@@ -637,6 +686,7 @@
         document.getElementById("productForm").reset();
         document.getElementById("productUnit").value = "piece";
         await loadCatalog();
+        await loadStockOptions();
         message("productListMessage", productId ? "Product updated successfully." : `Product created successfully. ID: ${data}`, "success");
       } catch (error) { message("productFormMessage", `Product save failed: ${error.message || "Unknown error"}`, "error"); }
       finally { setBusy(saveProductButton, false, "", "Save product"); }
@@ -649,8 +699,120 @@
         const { data, error } = await supabase.rpc("rf_set_product_active", { p_business_id:getBusinessId(), p_product_id:product.id, p_is_active:next });
         if (error) throw error;
         await loadCatalog();
+        await loadStockOptions();
         message("productListMessage", `Product ${next ? "activated" : "deactivated"} successfully.`, "success");
       } catch (error) { message("productListMessage", `Could not change product status: ${error.message || "Unknown error"}`, "error"); }
+    }
+
+    function configureStockManagement() {
+      const allowed = ["owner", "manager"].includes(currentRole);
+      document.getElementById("stockManagementSection").classList.toggle("hidden", !allowed);
+      if (allowed) loadStockOptions();
+    }
+
+    async function loadStockOptions() {
+      if (!["owner", "manager"].includes(currentRole) || !getBusinessId()) return;
+      const branchSelect = document.getElementById("stockBranchSelect");
+      const productSelect = document.getElementById("stockProductSelect");
+      const oldBranch = branchSelect.value, oldProduct = productSelect.value;
+      branchSelect.replaceChildren(new Option("Loading permitted branches…", ""));
+      productSelect.replaceChildren(new Option("Loading products…", ""));
+      try {
+        await requireSession();
+        const { data, error } = await supabase.rpc("rf_get_inventory_report", {
+          p_business_id:getBusinessId(), p_branch_id:null, p_search:null, p_low_stock_only:false
+        });
+        if (error) throw error;
+        const items = Array.isArray(data?.items) ? data.items : [];
+        const branchMap = new Map();
+        for (const item of items) {
+          if (item.branch_id && item.branch_name) branchMap.set(item.branch_id, item.branch_name);
+        }
+        stockBranchCache = [...branchMap.entries()].map(([id, name]) => ({ id, name }));
+        stockProductCache = productCache.filter(p => p.is_active && p.track_stock);
+        branchSelect.replaceChildren(new Option("Select a permitted branch…", ""));
+        for (const branch of stockBranchCache) branchSelect.add(new Option(branch.name, branch.id));
+        productSelect.replaceChildren(new Option("Select a stock-tracked product…", ""));
+        for (const product of stockProductCache) productSelect.add(new Option(`${product.product_name}${product.sku ? ` · ${product.sku}` : ""}`, product.id));
+        if (stockBranchCache.some(b => b.id === oldBranch)) branchSelect.value = oldBranch;
+        if (stockProductCache.some(p => p.id === oldProduct)) productSelect.value = oldProduct;
+        if (!stockBranchCache.length) message("receiveStockMessage", "No accessible branch was returned by the inventory report. Refresh the page or check your branch assignment.", "error");
+        else clear("receiveStockMessage");
+        if (!stockProductCache.length) message("adjustStockMessage", "No active stock-tracked products are available. Register or activate a stock-tracked product first.", "info");
+        else clear("adjustStockMessage");
+      } catch (error) {
+        branchSelect.replaceChildren(new Option("Could not load branches", ""));
+        productSelect.replaceChildren(new Option("Could not load products", ""));
+        message("receiveStockMessage", `Could not load stock options: ${error.message || "Unknown error"}`, "error");
+      }
+    }
+
+    function selectedStockContext() {
+      const branchId = document.getElementById("stockBranchSelect").value;
+      const productId = document.getElementById("stockProductSelect").value;
+      if (!branchId || !productId) throw new Error("Select both a permitted branch and a stock-tracked product.");
+      if (!isUuid(branchId) || !isUuid(productId)) throw new Error("The selected branch or product is invalid. Refresh the options and try again.");
+      return { branchId, productId };
+    }
+
+    async function receiveStock(event) {
+      event.preventDefault(); clear("receiveStockMessage");
+      const quantityText = document.getElementById("receiveQuantity").value;
+      const quantity = Number(quantityText);
+      const reason = document.getElementById("receiveReason").value.trim();
+      const reference = document.getElementById("receiveReference").value.trim() || null;
+      if (quantityText === "" || !Number.isFinite(quantity) || quantity <= 0) return message("receiveStockMessage", "Enter a quantity greater than zero.", "error");
+      if (reason.length < 3) return message("receiveStockMessage", "Enter a clear reason of at least three characters.", "error");
+      let context;
+      try { context = selectedStockContext(); } catch (error) { return message("receiveStockMessage", error.message, "error"); }
+      setBusy(receiveStockButton, true, "Recording stock…", "Receive stock");
+      try {
+        await requireSession();
+        const { data, error } = await supabase.rpc("rf_receive_stock", {
+          p_business_id:getBusinessId(), p_branch_id:context.branchId, p_product_id:context.productId,
+          p_quantity:quantity, p_reason:reason, p_reference:reference
+        });
+        if (error) throw error;
+        document.getElementById("receiveStockForm").reset();
+        message("receiveStockMessage", `Stock received successfully. Movement ID: ${data}`, "success");
+        await refreshStockViews();
+      } catch (error) {
+        message("receiveStockMessage", `Stock receiving failed: ${error.message || "Unknown error"}`, "error");
+      } finally { setBusy(receiveStockButton, false, "", "Receive stock"); }
+    }
+
+    async function adjustStock(event) {
+      event.preventDefault(); clear("adjustStockMessage");
+      const quantityText = document.getElementById("adjustQuantity").value;
+      const quantityChange = Number(quantityText);
+      const reason = document.getElementById("adjustReason").value.trim();
+      const reference = document.getElementById("adjustReference").value.trim() || null;
+      if (quantityText === "" || !Number.isFinite(quantityChange) || quantityChange === 0) return message("adjustStockMessage", "Enter a non-zero quantity change. Use a negative number to reduce stock.", "error");
+      if (reason.length < 3) return message("adjustStockMessage", "Enter a clear reason of at least three characters.", "error");
+      let context;
+      try { context = selectedStockContext(); } catch (error) { return message("adjustStockMessage", error.message, "error"); }
+      setBusy(adjustStockButton, true, "Recording adjustment…", "Record adjustment");
+      try {
+        await requireSession();
+        const { data, error } = await supabase.rpc("rf_adjust_stock", {
+          p_business_id:getBusinessId(), p_branch_id:context.branchId, p_product_id:context.productId,
+          p_quantity_change:quantityChange, p_reason:reason, p_reference:reference
+        });
+        if (error) throw error;
+        document.getElementById("adjustStockForm").reset();
+        message("adjustStockMessage", `Stock adjustment recorded successfully. Movement ID: ${data}`, "success");
+        await refreshStockViews();
+      } catch (error) {
+        message("adjustStockMessage", `Stock adjustment failed: ${error.message || "Unknown error"}`, "error");
+      } finally { setBusy(adjustStockButton, false, "", "Record adjustment"); }
+    }
+
+    async function refreshStockViews() {
+      await Promise.all([
+        runInventoryReport(new Event("submit", { cancelable:true })),
+        runMovementReport(new Event("submit", { cancelable:true })),
+        loadStockOptions()
+      ]);
     }
 
     document.getElementById("loginForm").addEventListener("submit", async (event) => {
@@ -686,12 +848,17 @@
     document.getElementById("movementForm").addEventListener("submit", runMovementReport);
     document.getElementById("categoryForm").addEventListener("submit", createCategory);
     document.getElementById("productForm").addEventListener("submit", saveProduct);
+    document.getElementById("receiveStockForm").addEventListener("submit", receiveStock);
+    document.getElementById("adjustStockForm").addEventListener("submit", adjustStock);
     document.getElementById("newProductButton").addEventListener("click", () => openProductEditor());
     document.getElementById("cancelProductEditButton").addEventListener("click", () => {
       document.getElementById("productEditor").classList.add("hidden");
       try { sessionStorage.removeItem(PAGE_DRAFT_KEY); } catch (_) {}
     });
-    document.getElementById("refreshProductsButton").addEventListener("click", loadCatalog);
+    document.getElementById("refreshProductsButton").addEventListener("click", async () => {
+      await loadCatalog();
+      await loadStockOptions();
+    });
 
     document.getElementById("clearInventoryButton").addEventListener("click", () => {
       document.getElementById("inventoryBranchId").value = ""; document.getElementById("inventorySearch").value = ""; document.getElementById("inventoryLowOnly").value = "false";
@@ -740,8 +907,6 @@
     const { data:initial } = await supabase.auth.getSession();
     await loadAccount(initial.session?.user || null);
     supabase.auth.onAuthStateChange((event, session) => {
-      // Token refreshes happen during normal browser use. They must not rebuild the page,
-      // flash Business Registration, or close an open product editor.
       if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_DELETED") {
         setTimeout(() => loadAccount(session?.user || null), 0);
       }
