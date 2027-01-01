@@ -63,6 +63,17 @@
     .pill { display:inline-block; padding:3px 8px; border-radius:20px; background:#ecfdf3; color:var(--green); font-size:.75rem; font-weight:700; }
     .pill.off { background:#f1f5f9; color:#64748b; }
     footer { text-align:center; color:var(--muted); font-size:.82rem; padding:12px 20px 35px; }
+
+    .checkout-grid { display:grid; grid-template-columns:1.2fr .8fr; gap:18px; }
+    .cart-table { min-width:560px; }
+    .metric { background:#f5f7fa; border:1px solid var(--line); border-radius:10px; padding:12px; }
+    .metric strong { display:block; font-size:1.25rem; margin-top:4px; }
+    .inline-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .table-actions { display:flex; gap:6px; flex-wrap:wrap; }
+    .table-actions button { margin:0; }
+    @media(max-width:760px) { .checkout-grid { grid-template-columns:1fr; } }
+    @media(max-width:520px) { .inline-fields { grid-template-columns:1fr; gap:0; } }
+
     @media(max-width:760px) {
       .filter-grid.four { grid-template-columns:repeat(2,minmax(0,1fr)); }
       .filter-grid.three { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -159,6 +170,56 @@
         <div id="reportMessage" class="status hidden" role="status" aria-live="polite"></div>
         <div id="reportOutput" class="report-output hidden"><strong>Report response</strong><pre id="reportJson"></pre></div>
         <p class="note">Cost and gross-profit fields should only be returned for owners and managers. Cashiers should not receive those fields. Requests for unassigned branches should be rejected.</p>
+      </section>
+
+
+      <section class="section-divider" id="salesCheckoutSection">
+        <h2>Sales &amp; checkout</h2>
+        <p class="sub">Create fully paid sales or submit partially paid sales for manager/owner approval. Prices and stock are validated again by secure database functions.</p>
+        <div class="filter-grid">
+          <div><label for="salesBranchSelect">Sales branch</label><select id="salesBranchSelect"><option value="">Loading permitted branches…</option></select></div>
+          <div><label for="salesProductSelect">Product / service</label><select id="salesProductSelect"><option value="">Load catalogue…</option></select></div>
+        </div>
+        <div class="inline-fields">
+          <div><label for="salesQuantity">Quantity</label><input id="salesQuantity" type="number" min="0.001" step="0.001" value="1"></div>
+          <div><label>&nbsp;</label><button id="addCartItemButton" type="button">Add to cart</button></div>
+        </div>
+        <div class="table-wrap">
+          <table class="cart-table"><thead><tr><th>Item</th><th>Qty</th><th>Unit price</th><th>Line total</th><th></th></tr></thead><tbody id="cartTableBody"><tr><td colspan="5">Your cart is empty.</td></tr></tbody></table>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <div class="metric"><span class="small">Cart total</span><strong id="cartTotal">KES 0.00</strong></div>
+          <button class="secondary" id="clearCartButton" type="button">Clear cart</button>
+        </div>
+        <div class="section-divider">
+          <h3>Customer &amp; payment</h3>
+          <div class="filter-grid">
+            <div><label for="saleCustomerName">Customer name (required for credit)</label><input id="saleCustomerName" type="text" maxlength="160" placeholder="Customer name"></div>
+            <div><label for="saleCustomerPhone">Customer phone (optional)</label><input id="saleCustomerPhone" type="tel" maxlength="40" placeholder="Customer phone"></div>
+            <div><label for="salePaymentMethod">Payment method</label><select id="salePaymentMethod"><option value="cash">Cash</option><option value="mpesa">M-PESA</option><option value="card">Card</option><option value="bank_transfer">Bank transfer</option><option value="other">Other</option></select></div>
+            <div><label for="saleAmountPaid">Amount received (KES)</label><input id="saleAmountPaid" type="number" min="0.01" step="0.01" required placeholder="Enter amount received"></div>
+          </div>
+          <label for="saleNotes">Sale notes (optional)</label><textarea id="saleNotes" maxlength="500" placeholder="Additional sale details"></textarea>
+          <div class="actions"><button id="completeSaleButton" type="button">Checkout / request credit</button><button class="secondary" id="refreshSalesButton" type="button">Refresh sales data</button></div>
+          <div id="checkoutMessage" class="status hidden" role="status" aria-live="polite"></div>
+          <p class="note">If the payment equals the cart total, RetailFlow creates a fully paid sale. If it is less than the total, RetailFlow submits a credit approval request. A positive initial payment and customer name or phone are required for credit. No sale or stock deduction occurs until an authorized manager or owner approves the request and checkout is completed.</p>
+        </div>
+      </section>
+
+      <section class="section-divider" id="creditRequestsSection">
+        <h2>Credit approval requests</h2>
+        <p class="sub">Managers and owners can approve or reject requests for their permitted branches. Cashiers can follow their own requests and complete an approved checkout.</p>
+        <div class="actions"><button class="secondary" id="refreshCreditRequestsButton" type="button">Refresh requests</button></div>
+        <div id="creditRequestsMessage" class="status hidden" role="status" aria-live="polite"></div>
+        <div class="table-wrap"><table><thead><tr><th>Requested</th><th>Customer</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead><tbody id="creditRequestsBody"><tr><td colspan="7">Load requests to view.</td></tr></tbody></table></div>
+      </section>
+
+      <section class="section-divider" id="creditCollectionsSection">
+        <h2>Outstanding customer balances</h2>
+        <p class="sub">View partially paid sales in branches you can access and record subsequent payments. The database checks the sale, branch and remaining balance.</p>
+        <div class="actions"><button class="secondary" id="refreshOutstandingButton" type="button">Load outstanding balances</button></div>
+        <div id="outstandingMessage" class="status hidden" role="status" aria-live="polite"></div>
+        <div class="table-wrap"><table><thead><tr><th>Sale</th><th>Customer</th><th>Total</th><th>Paid</th><th>Outstanding</th><th>Collect payment</th></tr></thead><tbody id="outstandingBody"><tr><td colspan="6">Load outstanding balances to view.</td></tr></tbody></table></div>
       </section>
 
       <section class="section-divider" id="inventorySection">
@@ -326,6 +387,9 @@
     let productCache = [];
     let stockProductCache = [];
     let stockBranchCache = [];
+    let salesBranchCache = [];
+    let salesCart = [];
+    let outstandingSalesCache = [];
     let authGeneration = 0;
     let activeUserId = null;
     let activeBusinessId = "";
@@ -368,9 +432,12 @@
       productCache = [];
       stockProductCache = [];
       stockBranchCache = [];
+      salesBranchCache = [];
+      salesCart = [];
+      outstandingSalesCache = [];
       registeredCard.dataset.businessId = "";
 
-      for (const id of ["reportMessage", "inventoryMessage", "movementMessage", "categoryMessage", "productListMessage", "productFormMessage", "receiveStockMessage", "adjustStockMessage", "businessMessage"]) clear(id);
+      for (const id of ["reportMessage", "inventoryMessage", "movementMessage", "categoryMessage", "productListMessage", "productFormMessage", "receiveStockMessage", "adjustStockMessage", "businessMessage", "checkoutMessage", "creditRequestsMessage", "outstandingMessage"]) clear(id);
       clearOutput("reportOutput", "reportJson");
       clearOutput("inventoryOutput", "inventoryJson");
       clearOutput("movementOutput", "movementJson");
@@ -385,6 +452,11 @@
       document.getElementById("productActionsHeading").classList.add("hidden");
       document.getElementById("stockBranchSelect").replaceChildren(new Option("Load permitted branches…", ""));
       document.getElementById("stockProductSelect").replaceChildren(new Option("Select a product…", ""));
+      document.getElementById("salesBranchSelect").replaceChildren(new Option("Loading permitted branches…", ""));
+      document.getElementById("salesProductSelect").replaceChildren(new Option("Load catalogue…", ""));
+      renderCart();
+      document.getElementById("creditRequestsBody").replaceChildren();
+      document.getElementById("outstandingBody").replaceChildren();
       document.getElementById("productCategory").replaceChildren(new Option("No category", ""));
       document.getElementById("productForm").reset();
       document.getElementById("reportForm").reset();
@@ -468,6 +540,10 @@
       await loadCatalog();
       if (generation !== authGeneration || user.id !== activeUserId || membership.business_id !== activeBusinessId) return;
       await loadStockOptions();
+      if (generation !== authGeneration || user.id !== activeUserId || membership.business_id !== activeBusinessId) return;
+      await loadSalesOptions();
+      if (generation !== authGeneration || user.id !== activeUserId || membership.business_id !== activeBusinessId) return;
+      await Promise.all([loadCreditRequests(),loadOutstandingSales()]);
       if (generation !== authGeneration || user.id !== activeUserId || membership.business_id !== activeBusinessId) return;
       restorePageDraft();
       accountReady = true;
@@ -673,6 +749,7 @@
         populateCategorySelect(savedCategory);
         restoredDraftCategoryId = "";
         renderProducts();
+        populateSalesProductSelect();
         message("productListMessage", `Catalogue loaded: ${productCache.length} product(s) and ${categoryCache.length} categor${categoryCache.length === 1 ? "y" : "ies"}.`, "success");
       } catch (error) {
         if (isCurrentContext(context)) message("productListMessage", `Could not load product catalogue: ${error.message || "Unknown error"}`, "error");
@@ -888,6 +965,235 @@
       return { branchId, productId };
     }
 
+
+    function money(value) { return `KES ${Number(value || 0).toFixed(2)}`; }
+
+    function populateSalesProductSelect() {
+      const select = document.getElementById("salesProductSelect");
+      const old = select.value;
+      select.replaceChildren(new Option("Select a product or service…", ""));
+      for (const product of productCache.filter(p => p.is_active)) {
+        const label = `${product.product_name} · ${money(product.selling_price)}${product.sku ? ` · ${product.sku}` : ""}`;
+        select.add(new Option(label, product.id));
+      }
+      if (productCache.some(p => p.id === old && p.is_active)) select.value = old;
+    }
+
+    async function loadSalesOptions() {
+      const context = captureContext();
+      if (!context.businessId) return;
+      const branchSelect = document.getElementById("salesBranchSelect");
+      branchSelect.replaceChildren(new Option("Loading permitted branches…", ""));
+      try {
+        const user = await requireSession();
+        if (!isCurrentContext(context) || user.id !== context.userId) return;
+        const { data, error } = await supabase.rpc("rf_get_inventory_report", { p_business_id:context.businessId, p_branch_id:null, p_search:null, p_low_stock_only:false });
+        if (error) throw error;
+        if (!isCurrentContext(context)) return;
+        const map = new Map();
+        for (const item of (Array.isArray(data?.items) ? data.items : [])) if (item.branch_id && item.branch_name) map.set(item.branch_id, item.branch_name);
+        salesBranchCache = [...map.entries()].map(([id,name]) => ({id,name}));
+        branchSelect.replaceChildren(new Option("Select a permitted branch…", ""));
+        for (const branch of salesBranchCache) branchSelect.add(new Option(branch.name, branch.id));
+        populateSalesProductSelect();
+        if (!salesBranchCache.length) message("checkoutMessage", "No permitted active branch is available for checkout. Check your branch assignment.", "error");
+      } catch (error) {
+        if (isCurrentContext(context)) {
+          branchSelect.replaceChildren(new Option("Could not load branches", ""));
+          message("checkoutMessage", `Could not load checkout options: ${error.message || "Unknown error"}`, "error");
+        }
+      }
+    }
+
+    function renderCart() {
+      const body = document.getElementById("cartTableBody");
+      body.replaceChildren();
+      if (!salesCart.length) {
+        const tr = document.createElement("tr"), td = document.createElement("td"); td.colSpan = 5; td.textContent = "Your cart is empty."; tr.append(td); body.append(tr);
+      } else {
+        for (const item of salesCart) {
+          const tr = document.createElement("tr");
+          for (const value of [item.name, Number(item.quantity).toString(), money(item.price), money(item.quantity * item.price)]) { const td = document.createElement("td"); td.textContent = value; tr.append(td); }
+          const action = document.createElement("td"), remove = document.createElement("button"); remove.type = "button"; remove.className = "danger"; remove.textContent = "Remove"; remove.addEventListener("click", () => { salesCart = salesCart.filter(x => x.productId !== item.productId); renderCart(); }); action.append(remove); tr.append(action); body.append(tr);
+        }
+      }
+      const total = salesCart.reduce((sum,item) => sum + item.quantity * item.price, 0);
+      document.getElementById("cartTotal").textContent = money(total);
+      const paid = document.getElementById("saleAmountPaid");
+      if (!paid.value && total > 0) paid.value = total.toFixed(2);
+    }
+
+    function addCartItem() {
+      clear("checkoutMessage");
+      const productId = document.getElementById("salesProductSelect").value;
+      const quantityText = document.getElementById("salesQuantity").value;
+      const quantity = Number(quantityText);
+      const product = productCache.find(p => p.id === productId && p.is_active);
+      if (!product) return message("checkoutMessage", "Select an active product or service.", "error");
+      if (!quantityText || !Number.isFinite(quantity) || quantity <= 0) return message("checkoutMessage", "Enter a quantity greater than zero.", "error");
+      const existing = salesCart.find(item => item.productId === productId);
+      if (existing) existing.quantity += quantity;
+      else salesCart.push({ productId, name:product.product_name, quantity, price:Number(product.selling_price) });
+      renderCart();
+      document.getElementById("salesQuantity").value = "1";
+    }
+
+    async function checkoutOrRequestCredit() {
+      clear("checkoutMessage");
+      const context = captureContext();
+      if (!context.businessId) return message("checkoutMessage", "Business context is unavailable. Sign in again.", "error");
+      const branchId = document.getElementById("salesBranchSelect").value;
+      if (!branchId || !salesBranchCache.some(b => b.id === branchId)) return message("checkoutMessage", "Select a permitted branch.", "error");
+      if (!salesCart.length) return message("checkoutMessage", "Add at least one product or service to the cart.", "error");
+      const total = Number(salesCart.reduce((sum,item) => sum + item.quantity * item.price, 0).toFixed(2));
+      const amountText = document.getElementById("saleAmountPaid").value;
+      const amountPaid = Number(amountText);
+      if (!amountText || !Number.isFinite(amountPaid) || amountPaid <= 0 || Math.round(amountPaid * 100) !== amountPaid * 100) return message("checkoutMessage", "Enter a payment greater than zero with no more than two decimal places.", "error");
+      if (amountPaid > total) return message("checkoutMessage", "The amount received cannot exceed the sale total.", "error");
+      const customerName = document.getElementById("saleCustomerName").value.trim() || null;
+      const customerPhone = document.getElementById("saleCustomerPhone").value.trim() || null;
+      const paymentMethod = document.getElementById("salePaymentMethod").value;
+      const notes = document.getElementById("saleNotes").value.trim() || null;
+      const items = salesCart.map(item => ({ product_id:item.productId, quantity:item.quantity }));
+      const payments = [{ payment_method:paymentMethod, amount:amountPaid }];
+      const isCredit = amountPaid < total;
+      if (isCredit && !customerName && !customerPhone) return message("checkoutMessage", "Enter a customer name or phone number for a credit request.", "error");
+      if (isCredit && !["owner","manager","cashier"].includes(currentRole)) return message("checkoutMessage", "This account cannot submit credit requests.", "error");
+      const button = document.getElementById("completeSaleButton");
+      setBusy(button, true, isCredit ? "Submitting request…" : "Completing checkout…", "Checkout / request credit");
+      try {
+        const user = await requireSession();
+        if (!isCurrentContext(context) || user.id !== context.userId) return;
+        let data, error;
+        if (isCredit) {
+          ({ data, error } = await supabase.rpc("rf_request_credit_approval", {
+            p_business_id:context.businessId, p_branch_id:branchId, p_items:items, p_payments:payments,
+            p_discount_amount:0, p_tax_amount:0, p_customer_name:customerName, p_customer_phone:customerPhone, p_request_notes:notes
+          }));
+          if (error) throw error;
+          if (!isCurrentContext(context)) return;
+          message("checkoutMessage", `Credit approval request submitted. Request ID: ${data}. No sale or stock deduction has occurred yet.`, "success");
+        } else {
+          ({ data, error } = await supabase.rpc("rf_checkout", {
+            p_business_id:context.businessId, p_branch_id:branchId, p_items:items, p_payments:payments,
+            p_discount_amount:0, p_tax_amount:0, p_customer_name:customerName, p_customer_phone:customerPhone, p_notes:notes
+          }));
+          if (error) throw error;
+          if (!isCurrentContext(context)) return;
+          message("checkoutMessage", `Sale completed successfully. Sale ID: ${data}`, "success");
+        }
+        salesCart = [];
+        document.getElementById("saleAmountPaid").value = "";
+        document.getElementById("saleNotes").value = "";
+        renderCart();
+        await Promise.all([loadOutstandingSales(), loadCreditRequests(), runInventoryReport(new Event("submit",{cancelable:true})), runMovementReport(new Event("submit",{cancelable:true}))]);
+      } catch (error) {
+        if (isCurrentContext(context)) message("checkoutMessage", `Checkout/request failed: ${error.message || "Unknown error"}`, "error");
+      } finally { if (context.generation === authGeneration) setBusy(button, false, "", "Checkout / request credit"); }
+    }
+
+    async function loadCreditRequests() {
+      const context = captureContext();
+      if (!context.businessId) return;
+      const body = document.getElementById("creditRequestsBody");
+      body.replaceChildren();
+      try {
+        const user = await requireSession();
+        if (!isCurrentContext(context) || user.id !== context.userId) return;
+        const { data, error } = await supabase.from("rf_credit_approval_requests")
+          .select("id,status,branch_id,customer_name,customer_phone,total_amount,amount_paid,balance_due,requested_at,expires_at,request_notes,requested_by")
+          .eq("business_id",context.businessId).order("requested_at",{ascending:false}).limit(100);
+        if (error) throw error;
+        if (!isCurrentContext(context)) return;
+        if (!data?.length) { const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.textContent="No credit requests are visible to this account.";tr.append(td);body.append(tr); }
+        for (const request of (data || [])) {
+          const tr=document.createElement("tr");
+          const date = new Date(request.requested_at).toLocaleString();
+          for (const value of [date, request.customer_name || request.customer_phone || "—", money(request.total_amount), money(request.amount_paid), money(request.balance_due), request.status]) { const td=document.createElement("td");td.textContent=value;tr.append(td); }
+          const td=document.createElement("td"), actions=document.createElement("div");actions.className="table-actions";
+          if (request.status === "pending" && ["owner","manager"].includes(currentRole)) {
+            const approve=document.createElement("button");approve.type="button";approve.textContent="Approve";approve.addEventListener("click",()=>decideCreditRequest(request,"approve"));
+            const reject=document.createElement("button");reject.type="button";reject.className="danger";reject.textContent="Reject";reject.addEventListener("click",()=>decideCreditRequest(request,"reject"));actions.append(approve,reject);
+          } else if (request.status === "approved") {
+            const checkout=document.createElement("button");checkout.type="button";checkout.textContent="Complete checkout";checkout.addEventListener("click",()=>completeApprovedRequest(request));actions.append(checkout);
+          } else { const span=document.createElement("span");span.className="small";span.textContent="—";actions.append(span); }
+          td.append(actions);tr.append(td);body.append(tr);
+        }
+        message("creditRequestsMessage", `Loaded ${data?.length || 0} visible credit request(s). Branch access and row visibility are enforced by the database.`, "success");
+      } catch(error) { if(isCurrentContext(context)) message("creditRequestsMessage",`Could not load credit requests: ${error.message || "Unknown error"}`,"error"); }
+    }
+
+    async function decideCreditRequest(request, decision) {
+      const context=captureContext();
+      if(!["owner","manager"].includes(currentRole)) return message("creditRequestsMessage","Only owners and managers can decide credit requests.","error");
+      let notes = prompt(decision === "approve" ? "Optional approval note:" : "Enter the reason for rejection:", "");
+      if(notes === null) return;
+      notes=notes.trim();
+      if(decision === "reject" && notes.length < 3) return message("creditRequestsMessage","A rejection reason of at least three characters is required.","error");
+      try {
+        const rpc = decision === "approve" ? "rf_approve_credit_request" : "rf_reject_credit_request";
+        const args = decision === "approve" ? {p_request_id:request.id,p_decision_notes:notes || null} : {p_request_id:request.id,p_decision_notes:notes};
+        const {data,error}=await supabase.rpc(rpc,args);if(error)throw error;
+        if(!isCurrentContext(context))return;
+        message("creditRequestsMessage",`Request ${decision === "approve" ? "approved" : "rejected"}.`,"success");
+        await loadCreditRequests();
+      } catch(error) { if(isCurrentContext(context)) message("creditRequestsMessage",`Could not ${decision} request: ${error.message || "Unknown error"}`,"error"); }
+    }
+
+    async function completeApprovedRequest(request) {
+      const context=captureContext();
+      if(!confirm(`Complete approved credit checkout for ${request.customer_name || request.customer_phone || "this customer"}? This creates the sale and deducts stock.`)) return;
+      try {
+        const {data,error}=await supabase.rpc("rf_checkout_approved_credit",{p_request_id:request.id,p_notes:"Approved credit checkout"});
+        if(error)throw error;
+        if(!isCurrentContext(context))return;
+        message("creditRequestsMessage",`Approved checkout completed. Sale ID: ${data}`,"success");
+        await Promise.all([loadCreditRequests(),loadOutstandingSales(),runInventoryReport(new Event("submit",{cancelable:true})),runMovementReport(new Event("submit",{cancelable:true}))]);
+      } catch(error) { if(isCurrentContext(context)) message("creditRequestsMessage",`Approved checkout failed: ${error.message || "Unknown error"}`,"error"); }
+    }
+
+    async function loadOutstandingSales() {
+      const context=captureContext();
+      if(!context.businessId)return;
+      const body=document.getElementById("outstandingBody");body.replaceChildren();
+      try {
+        const user=await requireSession();if(!isCurrentContext(context)||user.id!==context.userId)return;
+        const {data,error}=await supabase.from("rf_sales").select("id,sale_number,branch_id,customer_name,customer_phone,total_amount,amount_paid,balance_due,status,created_at")
+          .eq("business_id",context.businessId).eq("status","partially_paid").gt("balance_due",0).order("created_at",{ascending:false}).limit(100);
+        if(error)throw error;if(!isCurrentContext(context))return;
+        outstandingSalesCache=data||[];
+        if(!outstandingSalesCache.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="No visible outstanding customer balances.";tr.append(td);body.append(tr);}
+        for(const sale of outstandingSalesCache){
+          const tr=document.createElement("tr");
+          for(const value of [sale.sale_number||sale.id.slice(0,8),sale.customer_name||sale.customer_phone||"—",money(sale.total_amount),money(sale.amount_paid),money(sale.balance_due)]){const td=document.createElement("td");td.textContent=value;tr.append(td);}
+          const action=document.createElement("td"),wrap=document.createElement("div");wrap.className="table-actions";
+          const method=document.createElement("select");for(const [v,t] of [["cash","Cash"],["mpesa","M-PESA"],["card","Card"],["bank_transfer","Bank transfer"],["other","Other"]])method.add(new Option(t,v));
+          const amount=document.createElement("input");amount.type="number";amount.min="0.01";amount.step="0.01";amount.placeholder="Amount";amount.style.maxWidth="110px";
+          const reference=document.createElement("input");reference.type="text";reference.maxLength=120;reference.placeholder="Reference";reference.style.maxWidth="130px";
+          const collect=document.createElement("button");collect.type="button";collect.textContent="Collect";collect.addEventListener("click",()=>collectOutstandingPayment(sale,method.value,amount.value,reference.value));
+          wrap.append(method,amount,reference,collect);action.append(wrap);tr.append(action);body.append(tr);
+        }
+        message("outstandingMessage",`Loaded ${outstandingSalesCache.length} outstanding sale(s) visible to this account.`,"success");
+      }catch(error){if(isCurrentContext(context))message("outstandingMessage",`Could not load outstanding balances: ${error.message || "Unknown error"}`,"error");}
+    }
+
+    async function collectOutstandingPayment(sale,method,amountText,reference) {
+      const context=captureContext();const amount=Number(amountText);
+      if(!amountText||!Number.isFinite(amount)||amount<=0||Math.round(amount*100)!==amount*100)return message("outstandingMessage","Enter a valid payment amount with no more than two decimal places.","error");
+      if(amount>Number(sale.balance_due))return message("outstandingMessage","Payment cannot exceed the outstanding balance.","error");
+      try{
+        const {data,error}=await supabase.rpc("rf_collect_credit_payment",{p_sale_id:sale.id,p_payment_method:method,p_amount:amount,p_payment_reference:reference.trim()||null,p_notes:"Customer credit balance collection"});
+        if(error)throw error;if(!isCurrentContext(context))return;
+        message("outstandingMessage",`Payment collected successfully. Payment ID: ${data}`,"success");
+        await Promise.all([loadOutstandingSales(),runReportTestForCurrentDates()]);
+      }catch(error){if(isCurrentContext(context))message("outstandingMessage",`Payment collection failed: ${error.message || "Unknown error"}`,"error");}
+    }
+
+    async function runReportTestForCurrentDates() {
+      const start=document.getElementById("reportStartDate").value,end=document.getElementById("reportEndDate").value;
+      if(start&&end&&start<=end) await runReportTest(new Event("submit",{cancelable:true}));
+    }
+
     async function receiveStock(event) {
       event.preventDefault(); clear("receiveStockMessage");
       const quantityText = document.getElementById("receiveQuantity").value;
@@ -953,6 +1259,13 @@
         loadStockOptions()
       ]);
     }
+
+    document.getElementById("addCartItemButton").addEventListener("click", addCartItem);
+    document.getElementById("clearCartButton").addEventListener("click", () => { salesCart=[]; renderCart(); });
+    document.getElementById("completeSaleButton").addEventListener("click", checkoutOrRequestCredit);
+    document.getElementById("refreshSalesButton").addEventListener("click", async () => { await loadSalesOptions(); await loadCreditRequests(); await loadOutstandingSales(); });
+    document.getElementById("refreshCreditRequestsButton").addEventListener("click", loadCreditRequests);
+    document.getElementById("refreshOutstandingButton").addEventListener("click", loadOutstandingSales);
 
     document.getElementById("loginForm").addEventListener("submit", async (event) => {
       event.preventDefault(); clear("authMessage"); setBusy(loginButton, true, "Signing in…", "Sign in securely");
