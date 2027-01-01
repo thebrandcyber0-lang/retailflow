@@ -317,6 +317,7 @@
       document.getElementById("registeredBranchStatus").textContent = branch ? (branch.is_active ? "Active" : "Inactive") : "Not found";
       configureCatalogRole();
       initialiseReportDates();
+      restorePageDraft();
       loadCatalog();
     }
     function nairobiDateString() {
@@ -407,10 +408,81 @@
       finally { setBusy(movementButton, false, "", "Load movement history"); }
     }
 
+    const PAGE_DRAFT_KEY = "retailflow-page-draft-v1";
+    let draftRestoreDone = false;
+    let restoredDraftCategoryId = "";
+
+    function savePageDraft() {
+      try {
+        const productEditor = document.getElementById("productEditor");
+        const formIds = ["productName", "productCategory", "productSku", "productBarcode", "productUnit", "productSelling", "productTrackStock", "productDescription", "editingProductId"];
+        const fields = {};
+        for (const id of formIds) fields[id] = document.getElementById(id)?.value ?? "";
+        const draft = {
+          productEditorOpen: !productEditor.classList.contains("hidden"),
+          fields,
+          scrollY: window.scrollY || 0,
+          reportStartDate: document.getElementById("reportStartDate").value,
+          reportEndDate: document.getElementById("reportEndDate").value,
+          reportBranchId: document.getElementById("reportBranchId").value,
+          inventoryBranchId: document.getElementById("inventoryBranchId").value,
+          inventorySearch: document.getElementById("inventorySearch").value,
+          inventoryLowOnly: document.getElementById("inventoryLowOnly").value,
+          movementBranchId: document.getElementById("movementBranchId").value,
+          movementProductId: document.getElementById("movementProductId").value,
+          movementType: document.getElementById("movementType").value,
+          movementStartDate: document.getElementById("movementStartDate").value,
+          movementEndDate: document.getElementById("movementEndDate").value
+        };
+        sessionStorage.setItem(PAGE_DRAFT_KEY, JSON.stringify(draft));
+      } catch (_) { /* Storage may be unavailable; the live page still works. */ }
+    }
+
+    function restorePageDraft() {
+      if (draftRestoreDone) return;
+      draftRestoreDone = true;
+      try {
+        const raw = sessionStorage.getItem(PAGE_DRAFT_KEY);
+        if (!raw) return;
+        const draft = JSON.parse(raw);
+        const fields = draft.fields || {};
+        restoredDraftCategoryId = fields.productCategory || "";
+        for (const [id, value] of Object.entries(fields)) {
+          const el = document.getElementById(id);
+          if (!el) continue;
+          // Category options are populated from the database later; restore it again after catalogue load.
+          if (id === "productCategory" && !el.querySelector(`option[value="${CSS.escape(String(value))}"]`)) continue;
+          el.value = value;
+        }
+        const simpleFields = ["reportStartDate", "reportEndDate", "reportBranchId", "inventoryBranchId", "inventorySearch", "inventoryLowOnly", "movementBranchId", "movementProductId", "movementType", "movementStartDate", "movementEndDate"];
+        for (const id of simpleFields) {
+          const el = document.getElementById(id);
+          if (el && draft[id] !== undefined) el.value = draft[id];
+        }
+        if (draft.productEditorOpen && ["owner", "manager"].includes(currentRole)) {
+          document.getElementById("productEditor").classList.remove("hidden");
+          document.getElementById("productEditorTitle").textContent = fields.editingProductId ? "Edit product" : "Register a product";
+          document.getElementById("productCost").value = "";
+          document.getElementById("productCost").required = true;
+          document.getElementById("productCost").placeholder = "Enter cost price to continue";
+          message("productFormMessage", "Your unsaved product details were restored. For security, re-enter the cost price before saving.", "info");
+        }
+        if (Number.isFinite(Number(draft.scrollY))) requestAnimationFrame(() => window.scrollTo(0, Number(draft.scrollY)));
+      } catch (_) { /* Ignore an old or malformed draft. */ }
+    }
+
+    document.addEventListener("input", (event) => {
+      if (event.target.closest("#productForm") || event.target.closest("#reportForm") || event.target.closest("#inventoryForm") || event.target.closest("#movementForm")) savePageDraft();
+    });
+    document.addEventListener("change", (event) => {
+      if (event.target.closest("#productForm") || event.target.closest("#reportForm") || event.target.closest("#inventoryForm") || event.target.closest("#movementForm")) savePageDraft();
+    });
+    window.addEventListener("pagehide", savePageDraft);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") savePageDraft(); });
+
     function configureCatalogRole() {
       const canManage = ["owner", "manager"].includes(currentRole);
       document.getElementById("categoryManagement").classList.toggle("hidden", !canManage);
-      document.getElementById("productEditor").classList.add("hidden");
       document.getElementById("newProductLauncher").classList.toggle("hidden", !canManage);
       document.getElementById("catalogReadOnlyNote").classList.toggle("hidden", canManage);
       document.getElementById("productActionsHeading").classList.toggle("hidden", !canManage);
@@ -430,7 +502,9 @@
         if (productResult.error) throw productResult.error;
         categoryCache = categoryResult.data || [];
         productCache = productResult.data || [];
-        populateCategorySelect();
+        const savedCategory = document.getElementById("productCategory").value || restoredDraftCategoryId;
+        populateCategorySelect(savedCategory);
+        restoredDraftCategoryId = "";
         renderProducts();
         message("productListMessage", `Catalogue loaded: ${productCache.length} product(s) and ${categoryCache.length} categor${categoryCache.length === 1 ? "y" : "ies"}.`, "success");
       } catch (error) {
@@ -517,6 +591,7 @@
         document.getElementById("productCost").placeholder = "";
       }
       document.getElementById("productEditor").scrollIntoView({ behavior:"smooth", block:"start" });
+      savePageDraft();
     }
 
     function beginProductEdit(productId) {
@@ -558,6 +633,7 @@
         }
         if (error) throw error;
         document.getElementById("productEditor").classList.add("hidden");
+        try { sessionStorage.removeItem(PAGE_DRAFT_KEY); } catch (_) {}
         document.getElementById("productForm").reset();
         document.getElementById("productUnit").value = "piece";
         await loadCatalog();
@@ -611,7 +687,10 @@
     document.getElementById("categoryForm").addEventListener("submit", createCategory);
     document.getElementById("productForm").addEventListener("submit", saveProduct);
     document.getElementById("newProductButton").addEventListener("click", () => openProductEditor());
-    document.getElementById("cancelProductEditButton").addEventListener("click", () => document.getElementById("productEditor").classList.add("hidden"));
+    document.getElementById("cancelProductEditButton").addEventListener("click", () => {
+      document.getElementById("productEditor").classList.add("hidden");
+      try { sessionStorage.removeItem(PAGE_DRAFT_KEY); } catch (_) {}
+    });
     document.getElementById("refreshProductsButton").addEventListener("click", loadCatalog);
 
     document.getElementById("clearInventoryButton").addEventListener("click", () => {
@@ -640,7 +719,6 @@
       if (!user) { showSignedOut(); return; }
       document.getElementById("signedInEmail").textContent = user.email || "Signed-in account";
       document.getElementById("registeredEmail").textContent = user.email || "Signed-in account";
-      authCard.classList.add("hidden"); businessCard.classList.remove("hidden"); registeredCard.classList.add("hidden");
       if (checkingMembership) return;
       checkingMembership = true;
       try {
@@ -661,7 +739,13 @@
 
     const { data:initial } = await supabase.auth.getSession();
     await loadAccount(initial.session?.user || null);
-    supabase.auth.onAuthStateChange((_event, session) => { setTimeout(() => loadAccount(session?.user || null), 0); });
+    supabase.auth.onAuthStateChange((event, session) => {
+      // Token refreshes happen during normal browser use. They must not rebuild the page,
+      // flash Business Registration, or close an open product editor.
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_DELETED") {
+        setTimeout(() => loadAccount(session?.user || null), 0);
+      }
+    });
   </script>
 </body>
 </html>
