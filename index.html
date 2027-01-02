@@ -140,6 +140,80 @@
     @media(max-width:900px) { .rf-shell { grid-template-columns:210px minmax(0,1fr); } .rf-overview-grid { grid-template-columns:1fr 1fr; } }
     @media(max-width:680px) { .rf-shell { display:block; } .rf-sidebar { min-height:0; padding:12px; gap:10px; } .rf-logo { padding:2px 8px 10px; } .rf-logo small,.rf-nav-label,.rf-side-foot { display:none; } .rf-nav { display:flex; overflow-x:auto; padding-bottom:2px; } .rf-nav button { flex:0 0 auto; width:auto; min-height:40px; white-space:nowrap; padding:8px 11px; } .rf-topbar { height:58px; } .rf-content { padding:16px 12px 26px; } .rf-view > .section-divider { padding:16px; } .rf-overview-grid { grid-template-columns:1fr; } }
 
+
+    /* Professional navigation and sign-in refinement */
+    .rf-nav { gap:7px; }
+    .rf-nav button {
+      position:relative; min-height:46px; padding:10px 13px; border-radius:11px;
+      color:#bdcadd; border:1px solid transparent;
+      transition:background-color .18s ease, color .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+    }
+    .rf-nav button:hover,
+    .rf-nav button:focus-visible {
+      color:#fff; background:rgba(125,181,255,.13);
+      border-color:rgba(151,193,244,.22); transform:translateX(3px);
+      outline:none; box-shadow:inset 3px 0 0 #7db5ff;
+    }
+    .rf-nav button.active {
+      color:#fff; background:linear-gradient(100deg,#244b73,#1c3b5d);
+      border-color:rgba(151,193,244,.28); box-shadow:inset 3px 0 0 #78b5ff,0 4px 12px rgba(3,15,30,.12);
+    }
+    .rf-nav button.active .nav-icon { color:#9bcaff; }
+    .rf-nav .nav-icon { flex:0 0 21px; opacity:1; font-size:1.04rem; transition:transform .18s ease; }
+    .rf-nav button:hover .nav-icon { transform:scale(1.1); }
+    .rf-nav button:focus-visible { outline:2px solid #9bcaff; outline-offset:2px; }
+
+    body:has(#authCard:not(.hidden)) {
+      min-height:100vh;
+      background:radial-gradient(ellipse at 14% 12%,rgba(57,115,177,.20),transparent 34%),
+                 radial-gradient(ellipse at 88% 84%,rgba(36,83,130,.13),transparent 32%),
+                 linear-gradient(135deg,#eef3f9 0%,#f7f9fc 52%,#eaf0f7 100%);
+    }
+    body:has(#authCard:not(.hidden)) main {
+      min-height:100vh; width:100%; display:grid; place-items:center;
+      padding:34px 20px; position:relative; isolation:isolate;
+    }
+    body:has(#authCard:not(.hidden)) main::before {
+      content:""; position:fixed; z-index:-1; width:520px; height:520px; border-radius:50%;
+      border:1px solid rgba(35,72,112,.07); box-shadow:0 0 0 42px rgba(35,72,112,.025),0 0 0 88px rgba(35,72,112,.018);
+      left:-250px; bottom:-280px; pointer-events:none;
+    }
+    body:has(#authCard:not(.hidden)) #authCard {
+      width:min(100%,460px); margin:0; padding:38px 40px 36px;
+      border:1px solid #dce5ef; border-radius:20px; background:rgba(255,255,255,.97);
+      box-shadow:0 24px 70px rgba(20,43,70,.13),0 3px 10px rgba(20,43,70,.04);
+      position:relative; overflow:hidden;
+    }
+    body:has(#authCard:not(.hidden)) #authCard::before {
+      content:"RetailFlow"; display:block; color:#142d49; font-size:1.72rem; font-weight:800;
+      letter-spacing:-.055em; margin-bottom:7px;
+    }
+    body:has(#authCard:not(.hidden)) #authCard::after {
+      content:"SECURE BUSINESS WORKSPACE"; display:block; color:#71849a; font-size:.68rem;
+      font-weight:800; letter-spacing:.14em; margin-bottom:30px;
+    }
+    body:has(#authCard:not(.hidden)) #authCard h2 { font-size:1.38rem; color:#172f4b; margin-bottom:6px; }
+    body:has(#authCard:not(.hidden)) #authCard .sub { margin-bottom:20px; color:#748399; }
+    body:has(#authCard:not(.hidden)) #authCard label { color:#344a63; font-size:.83rem; margin:17px 0 7px; }
+    body:has(#authCard:not(.hidden)) #authCard input {
+      min-height:49px; border:1px solid #d4deea; border-radius:10px; padding:12px 14px;
+      background:#fbfcfe; transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;
+    }
+    body:has(#authCard:not(.hidden)) #authCard input:hover { border-color:#aebfd2; }
+    body:has(#authCard:not(.hidden)) #authCard input:focus { background:#fff; outline:0; border-color:#3977bd; box-shadow:0 0 0 4px rgba(57,119,189,.12); }
+    body:has(#authCard:not(.hidden)) #loginButton {
+      width:100%; min-height:49px; margin-top:25px; border-radius:10px;
+      background:linear-gradient(100deg,#1d4e7b,#2869a5); box-shadow:0 7px 16px rgba(29,78,123,.19);
+      transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
+    }
+    body:has(#authCard:not(.hidden)) #loginButton:hover { filter:brightness(1.06); transform:translateY(-1px); box-shadow:0 10px 20px rgba(29,78,123,.23); }
+    body:has(#authCard:not(.hidden)) #loginButton:focus-visible { outline:3px solid rgba(37,99,235,.25); outline-offset:3px; }
+    body:has(#authCard:not(.hidden)) #authMessage { margin-top:18px; }
+    @media(max-width:520px) {
+      body:has(#authCard:not(.hidden)) main { padding:18px 14px; }
+      body:has(#authCard:not(.hidden)) #authCard { padding:30px 23px 26px; border-radius:16px; }
+    }
+
   </style>
 </head>
 <body class="auth-pending">
@@ -530,7 +604,12 @@
 
     function activateWorkspaceView(viewId) {
       document.querySelectorAll(".rf-view").forEach(view => view.classList.toggle("active", view.id === `rfView-${viewId}`));
-      document.querySelectorAll(".rf-nav button").forEach(button => button.classList.toggle("active", button.dataset.view === viewId));
+      document.querySelectorAll(".rf-nav button").forEach(button => {
+        const selected = button.dataset.view === viewId;
+        button.classList.toggle("active", selected);
+        if (selected) button.setAttribute("aria-current", "page");
+        else button.removeAttribute("aria-current");
+      });
       const view = document.getElementById(`rfView-${viewId}`);
       const title = view?.dataset.title || "Dashboard";
       const titleNode = document.getElementById("rfPageTitle");
