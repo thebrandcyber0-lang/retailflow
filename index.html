@@ -96,8 +96,8 @@
     main { width:100%; max-width:none; margin:0; padding:0; }
     .intro { display:none; }
     #registeredCard { width:100%; max-width:none; margin:0; padding:0; border:0; border-radius:0; box-shadow:none; background:transparent; }
-    .rf-shell { min-height:100vh; display:grid; grid-template-columns:252px minmax(0,1fr); }
-    .rf-sidebar { background:#12263d; color:#e6edf6; padding:24px 16px; display:flex; flex-direction:column; gap:26px; min-height:100vh; }
+    .rf-shell { height:100vh; min-height:100vh; display:grid; grid-template-columns:252px minmax(0,1fr); overflow:hidden; }
+    .rf-sidebar { background:#12263d; color:#e6edf6; padding:24px 16px; display:flex; flex-direction:column; gap:26px; height:100vh; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#49627d #12263d; }
     .rf-logo { padding:0 12px 18px; border-bottom:1px solid rgba(255,255,255,.13); }
     .rf-logo strong { display:block; font-size:1.42rem; letter-spacing:-.04em; color:#fff; }
     .rf-logo strong span { color:#77b4ff; }
@@ -109,7 +109,7 @@
     .rf-nav button.active { color:#fff; background:#24466b; border-color:rgba(143,190,244,.18); }
     .rf-nav .nav-icon { width:20px; text-align:center; font-size:1rem; opacity:.95; }
     .rf-side-foot { margin-top:auto; padding:14px 12px; border-top:1px solid rgba(255,255,255,.13); color:#9db0c5; font-size:.76rem; line-height:1.5; }
-    .rf-main { min-width:0; }
+    .rf-main { min-width:0; height:100vh; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-gutter:stable; }
     .rf-topbar { height:72px; padding:0 clamp(18px,3vw,38px); background:#fff; border-bottom:1px solid #e3eaf2; display:flex; align-items:center; justify-content:space-between; gap:16px; }
     .rf-top-title { font-size:1.02rem; font-weight:750; color:#172b43; }
     .rf-top-meta { display:flex; align-items:center; gap:12px; color:#60738a; font-size:.82rem; }
@@ -167,7 +167,7 @@
     .rf-view button { border-radius:8px; }
     .rf-signout { margin:0; min-height:36px; padding:7px 12px; }
     @media(max-width:900px) { .rf-shell { grid-template-columns:210px minmax(0,1fr); } .rf-overview-grid { grid-template-columns:1fr 1fr; } .rf-kpi-grid { grid-template-columns:1fr 1fr; } .rf-dashboard-grid { grid-template-columns:1fr; } }
-    @media(max-width:680px) { .rf-shell { display:block; } .rf-sidebar { min-height:0; padding:12px; gap:10px; } .rf-logo { padding:2px 8px 10px; } .rf-logo small,.rf-nav-label,.rf-side-foot { display:none; } .rf-nav { display:flex; overflow-x:auto; padding-bottom:2px; } .rf-nav button { flex:0 0 auto; width:auto; min-height:40px; white-space:nowrap; padding:8px 11px; } .rf-topbar { height:58px; } .rf-content { padding:16px 12px 26px; } .rf-view > .section-divider { padding:16px; } .rf-overview-grid,.rf-kpi-grid,.rf-dashboard-profile { grid-template-columns:1fr; } .rf-trend { gap:4px; } .rf-trend-value { font-size:.58rem; } }
+    @media(max-width:680px) { .rf-shell { display:flex; flex-direction:column; height:auto; min-height:100vh; overflow:visible; } .rf-sidebar { position:sticky; top:0; z-index:20; height:auto; min-height:0; max-height:none; padding:12px; gap:10px; overflow:visible; } .rf-logo { padding:2px 8px 10px; } .rf-logo small,.rf-nav-label,.rf-side-foot { display:none; } .rf-nav { display:flex; overflow-x:auto; padding-bottom:2px; } .rf-nav button { flex:0 0 auto; width:auto; min-height:40px; white-space:nowrap; padding:8px 11px; } .rf-main { height:auto; min-height:0; overflow:visible; } .rf-topbar { height:58px; position:relative; } .rf-content { padding:16px 12px 26px; } .rf-view > .section-divider { padding:16px; } .rf-overview-grid,.rf-kpi-grid,.rf-dashboard-profile { grid-template-columns:1fr; } .rf-trend { gap:4px; } .rf-trend-value { font-size:.58rem; } }
 
 
     /* Professional navigation and sign-in refinement */
@@ -208,21 +208,29 @@
       left:-250px; bottom:-280px; pointer-events:none;
     }
     body:has(#authCard:not(.hidden)) #authCard {
-      width:min(100%,460px); margin:0; padding:38px 40px 36px;
+      width:min(100%,460px); margin:0; padding:38px 40px 36px; text-align:center;
       border:1px solid #dce5ef; border-radius:20px; background:rgba(255,255,255,.97);
       box-shadow:0 24px 70px rgba(20,43,70,.13),0 3px 10px rgba(20,43,70,.04);
       position:relative; overflow:hidden;
     }
     body:has(#authCard:not(.hidden)) #authCard::before {
-      content:"RetailFlow"; display:block; color:#142d49; font-size:1.72rem; font-weight:800;
-      letter-spacing:-.055em; margin-bottom:7px;
+      content:"RetailFlow"; display:block; color:#142d49; font-size:1.9rem; font-weight:850;
+      letter-spacing:-.055em; margin-bottom:7px; text-align:center;
     }
     body:has(#authCard:not(.hidden)) #authCard::after {
-      content:"SECURE BUSINESS WORKSPACE"; display:block; color:#71849a; font-size:.68rem;
-      font-weight:800; letter-spacing:.14em; margin-bottom:30px;
+      content:"Your shop, at the centre of everything."; display:block; color:#71849a; font-size:.82rem;
+      font-weight:600; letter-spacing:.01em; margin-bottom:28px; text-align:center;
     }
     body:has(#authCard:not(.hidden)) #authCard h2 { font-size:1.38rem; color:#172f4b; margin-bottom:6px; }
     body:has(#authCard:not(.hidden)) #authCard .sub { margin-bottom:20px; color:#748399; }
+    .auth-link-row { display:flex; justify-content:flex-end; margin-top:10px; }
+    .auth-link { border:0; background:transparent; color:#2869a5; padding:4px 0; min-height:0; margin:0; font-size:.84rem; font-weight:700; text-decoration:none; }
+    .auth-link:hover { text-decoration:underline; filter:none; }
+    #authCard form { text-align:left; }
+    #authCard h2,#authCard > .sub { text-align:center; }
+    #passwordResetCard { width:min(100%,460px); margin:18px auto; padding:34px 40px; text-align:left; }
+    body:has(#passwordResetCard:not(.hidden)) { min-height:100vh; background:linear-gradient(135deg,#eef3f9,#f7f9fc 55%,#eaf0f7); }
+    body:has(#passwordResetCard:not(.hidden)) main { min-height:100vh; display:grid; place-items:center; padding:24px; }
     body:has(#authCard:not(.hidden)) #authCard label { color:#344a63; font-size:.83rem; margin:17px 0 7px; }
     body:has(#authCard:not(.hidden)) #authCard input {
       min-height:49px; border:1px solid #d4deea; border-radius:10px; padding:12px 14px;
@@ -273,7 +281,21 @@
         <input id="password" type="password" autocomplete="current-password" required>
         <button id="loginButton" type="submit">Sign in securely</button>
       </form>
+      <div class="auth-link-row"><button class="auth-link" id="forgotPasswordButton" type="button">Forgot password?</button></div>
       <div id="authMessage" class="status hidden" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card hidden" id="passwordResetCard">
+      <h2>Reset your password</h2>
+      <p class="sub">Choose a new password for your RetailFlow account.</p>
+      <form id="passwordResetForm">
+        <label for="newPassword">New password</label>
+        <input id="newPassword" type="password" autocomplete="new-password" minlength="8" required>
+        <label for="confirmNewPassword">Confirm new password</label>
+        <input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8" required>
+        <button id="saveNewPasswordButton" type="submit">Save new password</button>
+      </form>
+      <div id="passwordResetMessage" class="status hidden" role="status" aria-live="polite"></div>
     </section>
 
     <section class="card hidden" id="businessCard">
@@ -545,6 +567,7 @@
     const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
     const authCard = document.getElementById("authCard");
+    const passwordResetCard = document.getElementById("passwordResetCard");
     const businessCard = document.getElementById("businessCard");
     const registeredCard = document.getElementById("registeredCard");
     const loginButton = document.getElementById("loginButton");
@@ -812,6 +835,7 @@
       document.body.classList.remove("auth-pending");
       document.getElementById("sessionLoadingCard").classList.add("hidden");
       authCard.classList.remove("hidden");
+      passwordResetCard.classList.add("hidden");
       businessCard.classList.add("hidden");
       registeredCard.classList.add("hidden");
     }
@@ -1789,6 +1813,58 @@
       finally { setBusy(loginButton, false, "", "Sign in securely"); }
     });
 
+    document.getElementById("forgotPasswordButton").addEventListener("click", async () => {
+      clear("authMessage");
+      const emailInput = document.getElementById("email");
+      const email = emailInput.value.trim();
+      if (!email) {
+        message("authMessage", "Enter your account email address first, then choose Forgot password again.", "error");
+        emailInput.focus();
+        return;
+      }
+      const button = document.getElementById("forgotPasswordButton");
+      button.disabled = true;
+      button.textContent = "Sending reset link…";
+      try {
+        const redirectTo = window.location.origin + window.location.pathname;
+        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+        if (error) throw error;
+        message("authMessage", "If an account exists for that email, a password-reset link has been sent. Check your inbox and spam folder.", "success");
+      } catch (error) {
+        message("authMessage", error.message || "Could not send the password-reset email. Please try again.", "error");
+      } finally {
+        button.disabled = false;
+        button.textContent = "Forgot password?";
+      }
+    });
+
+    document.getElementById("passwordResetForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clear("passwordResetMessage");
+      const password = document.getElementById("newPassword").value;
+      const confirm = document.getElementById("confirmNewPassword").value;
+      if (password.length < 8) return message("passwordResetMessage", "Use at least 8 characters for your new password.", "error");
+      if (password !== confirm) return message("passwordResetMessage", "The passwords do not match. Please try again.", "error");
+      const button = document.getElementById("saveNewPasswordButton");
+      setBusy(button, true, "Saving password…", "Save new password");
+      try {
+        const { data, error } = await supabase.auth.updateUser({ password });
+        if (error) throw error;
+        document.getElementById("newPassword").value = "";
+        document.getElementById("confirmNewPassword").value = "";
+        message("passwordResetMessage", "Your password has been updated. Opening your RetailFlow workspace…", "success");
+        passwordResetCard.classList.add("hidden");
+        document.getElementById("sessionLoadingCard").classList.remove("hidden");
+        document.getElementById("sessionLoadingTitle").textContent = "Password updated successfully";
+        document.getElementById("sessionLoadingText").textContent = "Preparing your secure workspace…";
+        await loadAccount(data.user);
+      } catch (error) {
+        message("passwordResetMessage", error.message || "Could not update your password. Please request a fresh reset link.", "error");
+      } finally {
+        setBusy(button, false, "", "Save new password");
+      }
+    });
+
     document.getElementById("businessForm").addEventListener("submit", async (event) => {
       event.preventDefault(); clear("businessMessage"); setBusy(registerButton, true, "Checking and registering…", "Register business");
       let userId = null, generation = authGeneration;
@@ -1855,13 +1931,22 @@
         button.setAttribute("aria-busy", "true");
       });
       try {
-        // Keep the workspace visible until Supabase confirms the local session is ended.
-        const { error } = await supabase.auth.signOut({ scope: "local" });
-        if (error) throw error;
+        // Immediately replace the workspace with a neutral transition screen so
+        // a slow auth-state update never leaves business data visible during sign-out.
+        document.getElementById("sessionLoadingCard").classList.remove("hidden");
+        document.getElementById("sessionLoadingTitle").textContent = "Signing out securely…";
+        document.getElementById("sessionLoadingText").textContent = "Ending this browser session and returning to sign in.";
+        authCard.classList.add("hidden");
+        businessCard.classList.add("hidden");
+        registeredCard.classList.add("hidden");
+        document.body.classList.add("auth-pending");
 
-        // Supabase has cleared this browser's session. Force a clean app boot so
-        // no previously rendered workspace can remain visible after sign-out.
-        // The initial session check on reload will now show the login screen.
+        const signOutResult = await Promise.race([
+          supabase.auth.signOut({ scope: "local" }),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("Sign-out is taking longer than expected. Check your connection and try again.")), 8000))
+        ]);
+        if (signOutResult.error) throw signOutResult.error;
+
         accountReady = false;
         activeUserId = null;
         activeBusinessId = "";
@@ -1869,6 +1954,8 @@
         return;
       } catch (error) {
         const detail = error?.message || "Please check your connection and try again.";
+        document.body.classList.remove("auth-pending");
+        document.getElementById("sessionLoadingCard").classList.add("hidden");
         const status = document.getElementById("registeredStatus");
         if (status) {
           status.textContent = `Sign out failed: ${detail}`;
@@ -1883,6 +1970,9 @@
             activeBusinessId = "";
             window.location.replace(window.location.pathname + window.location.search);
             return;
+          }
+          if (!sessionError && data.session?.user) {
+            await loadAccount(data.session.user);
           }
         } catch (_) {}
       } finally {
@@ -1945,6 +2035,17 @@
 
     // Listen before reading the initial session so a sign-in/sign-out event cannot be missed.
     supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY") {
+        setTimeout(() => {
+          document.body.classList.remove("auth-pending");
+          document.getElementById("sessionLoadingCard").classList.add("hidden");
+          authCard.classList.add("hidden");
+          businessCard.classList.add("hidden");
+          registeredCard.classList.add("hidden");
+          passwordResetCard.classList.remove("hidden");
+        }, 0);
+        return;
+      }
       if (["INITIAL_SESSION", "SIGNED_IN", "SIGNED_OUT", "USER_UPDATED", "USER_DELETED"].includes(event)) {
         const user = session?.user || null;
         setTimeout(() => { loadAccount(user); }, 0);
