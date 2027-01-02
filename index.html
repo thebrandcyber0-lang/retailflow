@@ -1858,8 +1858,15 @@
         // Keep the workspace visible until Supabase confirms the local session is ended.
         const { error } = await supabase.auth.signOut({ scope: "local" });
         if (error) throw error;
-        beginAccountTransition(null);
-        showSignedOut();
+
+        // Supabase has cleared this browser's session. Force a clean app boot so
+        // no previously rendered workspace can remain visible after sign-out.
+        // The initial session check on reload will now show the login screen.
+        accountReady = false;
+        activeUserId = null;
+        activeBusinessId = "";
+        window.location.replace(window.location.pathname + window.location.search);
+        return;
       } catch (error) {
         const detail = error?.message || "Please check your connection and try again.";
         const status = document.getElementById("registeredStatus");
@@ -1871,8 +1878,11 @@
         try {
           const { data, error: sessionError } = await supabase.auth.getSession();
           if (!sessionError && !data.session) {
-            beginAccountTransition(null);
-            showSignedOut();
+            accountReady = false;
+            activeUserId = null;
+            activeBusinessId = "";
+            window.location.replace(window.location.pathname + window.location.search);
+            return;
           }
         } catch (_) {}
       } finally {
