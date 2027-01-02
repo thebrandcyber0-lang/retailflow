@@ -1826,7 +1826,7 @@
       button.disabled = true;
       button.textContent = "Sending reset link…";
       try {
-        const redirectTo = window.location.origin + window.location.pathname;
+        const redirectTo = 'https://thebrandcyber0-lang.github.io/retailflow/';
         const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
         if (error) throw error;
         message("authMessage", "If an account exists for that email, a password-reset link has been sent. Check your inbox and spam folder.", "success");
