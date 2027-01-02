@@ -129,6 +129,35 @@
     .rf-overview-tile { background:#fff; border:1px solid #e1e8f0; border-radius:13px; padding:16px 18px; }
     .rf-overview-tile small { display:block; color:#73839a; font-size:.78rem; }
     .rf-overview-tile strong { display:block; margin-top:7px; font-size:1rem; color:#203953; overflow-wrap:anywhere; }
+    .rf-kpi-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin:18px 0; }
+    .rf-kpi { background:#fff; border:1px solid #e1e8f0; border-radius:14px; padding:17px 18px; min-width:0; box-shadow:0 5px 18px rgba(23,43,68,.035); }
+    .rf-kpi-label { color:#718198; font-size:.78rem; font-weight:650; }
+    .rf-kpi strong { display:block; color:#1c3550; font-size:1.35rem; letter-spacing:-.025em; margin:8px 0 4px; overflow-wrap:anywhere; }
+    .rf-kpi small { color:#8795a8; font-size:.74rem; }
+    .rf-dashboard-grid { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(260px,.9fr); gap:16px; margin-top:16px; }
+    .rf-dashboard-panel { min-width:0; background:#fff; border:1px solid #e1e8f0; border-radius:14px; padding:20px; box-shadow:0 5px 18px rgba(23,43,68,.035); }
+    .rf-dashboard-panel h2 { margin:0; font-size:1rem; }
+    .rf-panel-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:15px; }
+    .rf-panel-head button { margin:0; min-height:35px; padding:7px 11px; font-size:.78rem; }
+    .rf-trend { height:190px; display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); align-items:end; gap:10px; padding:12px 2px 0; border-bottom:1px solid #e6edf4; }
+    .rf-trend-day { height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:7px; min-width:0; }
+    .rf-trend-value { color:#6b7c91; font-size:.67rem; white-space:nowrap; }
+    .rf-trend-bar-wrap { height:125px; width:100%; display:flex; align-items:flex-end; justify-content:center; }
+    .rf-trend-bar { width:min(30px,70%); min-height:3px; border-radius:6px 6px 2px 2px; background:linear-gradient(180deg,#6ea8f7,#2864ad); }
+    .rf-trend-day small { color:#718198; font-size:.7rem; }
+    .rf-attention-list { display:grid; gap:12px; }
+    .rf-attention-item { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid #edf1f5; }
+    .rf-attention-item:last-child { border-bottom:0; padding-bottom:0; }
+    .rf-attention-item span { color:#65758a; font-size:.84rem; }
+    .rf-attention-item strong { color:#203953; font-size:.95rem; }
+    .rf-dashboard-table { width:100%; min-width:0; font-size:.82rem; }
+    .rf-dashboard-table th,.rf-dashboard-table td { padding:9px 8px; }
+    .rf-dashboard-table th { font-size:.72rem; }
+    .rf-dashboard-status { color:#718198; font-size:.8rem; margin-top:10px; }
+    .rf-dashboard-profile { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    .rf-dashboard-profile div { background:#f6f8fb; border:1px solid #e8edf3; border-radius:10px; padding:13px; }
+    .rf-dashboard-profile small { display:block; color:#74849a; font-size:.76rem; }
+    .rf-dashboard-profile strong { display:block; margin-top:5px; color:#263e58; font-size:.9rem; overflow-wrap:anywhere; }
     .rf-view .card,.rf-view > .section-divider { background:#fff; border:1px solid #e1e8f0; border-radius:14px; padding:22px; box-shadow:0 5px 18px rgba(23,43,68,.035); }
     .rf-view .section-divider { margin-top:16px; }
     .rf-view .section-divider .section-divider { border:0; border-top:1px solid var(--line); border-radius:0; box-shadow:none; padding:20px 0 0; }
@@ -137,8 +166,8 @@
     .rf-view .actions button { margin-top:8px; }
     .rf-view button { border-radius:8px; }
     .rf-signout { margin:0; min-height:36px; padding:7px 12px; }
-    @media(max-width:900px) { .rf-shell { grid-template-columns:210px minmax(0,1fr); } .rf-overview-grid { grid-template-columns:1fr 1fr; } }
-    @media(max-width:680px) { .rf-shell { display:block; } .rf-sidebar { min-height:0; padding:12px; gap:10px; } .rf-logo { padding:2px 8px 10px; } .rf-logo small,.rf-nav-label,.rf-side-foot { display:none; } .rf-nav { display:flex; overflow-x:auto; padding-bottom:2px; } .rf-nav button { flex:0 0 auto; width:auto; min-height:40px; white-space:nowrap; padding:8px 11px; } .rf-topbar { height:58px; } .rf-content { padding:16px 12px 26px; } .rf-view > .section-divider { padding:16px; } .rf-overview-grid { grid-template-columns:1fr; } }
+    @media(max-width:900px) { .rf-shell { grid-template-columns:210px minmax(0,1fr); } .rf-overview-grid { grid-template-columns:1fr 1fr; } .rf-kpi-grid { grid-template-columns:1fr 1fr; } .rf-dashboard-grid { grid-template-columns:1fr; } }
+    @media(max-width:680px) { .rf-shell { display:block; } .rf-sidebar { min-height:0; padding:12px; gap:10px; } .rf-logo { padding:2px 8px 10px; } .rf-logo small,.rf-nav-label,.rf-side-foot { display:none; } .rf-nav { display:flex; overflow-x:auto; padding-bottom:2px; } .rf-nav button { flex:0 0 auto; width:auto; min-height:40px; white-space:nowrap; padding:8px 11px; } .rf-topbar { height:58px; } .rf-content { padding:16px 12px 26px; } .rf-view > .section-divider { padding:16px; } .rf-overview-grid,.rf-kpi-grid,.rf-dashboard-profile { grid-template-columns:1fr; } .rf-trend { gap:4px; } .rf-trend-value { font-size:.58rem; } }
 
 
     /* Professional navigation and sign-in refinement */
@@ -578,17 +607,59 @@
       dashboardHeading.innerHTML = `<h1>Good to see you</h1><p>Your business overview and secure workspace.</p>`;
       dashboard.appendChild(dashboardHeading);
       const overview = document.createElement("div");
-      overview.className = "rf-overview-grid";
-      overview.innerHTML = `<div class="rf-overview-tile"><small>Business</small><strong id="rfDashBusiness">—</strong></div><div class="rf-overview-tile"><small>Current branch</small><strong id="rfDashBranch">—</strong></div><div class="rf-overview-tile"><small>Access level</small><strong id="rfDashRole">—</strong></div>`;
+      overview.className = "rf-kpi-grid";
+      overview.innerHTML = `
+        <div class="rf-kpi"><span class="rf-kpi-label">Today's sales</span><strong id="rfDashTodaySales">—</strong><small id="rfDashTodaySalesMeta">Loading sales activity…</small></div>
+        <div class="rf-kpi"><span class="rf-kpi-label">Payments received today</span><strong id="rfDashPayments">—</strong><small>Recorded payments across permitted branches</small></div>
+        <div class="rf-kpi"><span class="rf-kpi-label">Outstanding customer balances</span><strong id="rfDashOutstanding">—</strong><small id="rfDashOutstandingMeta">Loading visible balances…</small></div>
+        <div class="rf-kpi"><span class="rf-kpi-label">Low-stock products</span><strong id="rfDashLowStock">—</strong><small>Based on branch stock alert levels</small></div>`;
       dashboard.appendChild(overview);
-      const introNodes = [
-        registeredCard.querySelector("#registeredStatus"),
-        registeredCard.querySelector(".details"),
-        registeredCard.querySelector(".note"),
-        document.getElementById("reportForm")?.closest("section")
-      ];
-      introNodes.forEach(node => { if (node) dashboard.appendChild(node); });
+      const dashboardGrid = document.createElement("div");
+      dashboardGrid.className = "rf-dashboard-grid";
+      dashboardGrid.innerHTML = `
+        <section class="rf-dashboard-panel"><div class="rf-panel-head"><div><h2>Sales performance</h2><p class="small" style="margin:4px 0 0">Daily sales for the last seven days</p></div><button type="button" class="secondary" id="rfRefreshDashboard">Refresh overview</button></div><div class="rf-trend" id="rfSalesTrend"><div class="rf-dashboard-status">Loading sales trend…</div></div><div class="rf-dashboard-status" id="rfDashboardUpdated">Dashboard figures are loading.</div></section>
+        <section class="rf-dashboard-panel"><div class="rf-panel-head"><h2>Needs attention</h2></div><div class="rf-attention-list"><div class="rf-attention-item"><span>Pending credit approvals</span><strong id="rfDashPending">—</strong></div><div class="rf-attention-item"><span>Outstanding credit sales</span><strong id="rfDashOutstandingCount">—</strong></div><div class="rf-attention-item"><span>Low-stock product records</span><strong id="rfDashLowStockCount">—</strong></div></div><p class="note" id="rfDashboardScopeNote">Figures reflect information visible to your account and branch permissions.</p></section>
+        <section class="rf-dashboard-panel" style="grid-column:1/-1"><div class="rf-panel-head"><h2>Recent business activity</h2><button type="button" class="secondary" id="rfOpenSales">View sales</button></div><div class="table-wrap"><table class="rf-dashboard-table"><thead><tr><th>Time</th><th>Sale</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead><tbody id="rfDashRecentSales"><tr><td colspan="5">Loading recent activity…</td></tr></tbody></table></div></section>
+      </div>`;
+      dashboard.appendChild(dashboardGrid);
       content.appendChild(dashboard);
+      document.getElementById("rfRefreshDashboard").addEventListener("click", loadDashboardOverview);
+      document.getElementById("rfOpenSales").addEventListener("click", () => activateWorkspaceView("sales"));
+
+      const profile = document.createElement("section");
+      profile.className = "rf-view";
+      profile.id = "rfView-profile";
+      profile.dataset.title = "Business profile";
+      profile.innerHTML = `<h2>Business profile</h2><p class="sub">Your registered business and account details.</p><div class="rf-dashboard-profile"><div><small>Business</small><strong id="rfDashBusiness">—</strong></div><div><small>Business type</small><strong id="rfDashBusinessType">—</strong></div><div><small>Country</small><strong id="rfDashCountry">—</strong></div><div><small>Current branch</small><strong id="rfDashBranch">—</strong></div><div><small>Access level</small><strong id="rfDashRole">—</strong></div><div><small>Branch status</small><strong id="rfDashBranchStatus">—</strong></div></div>`;
+      const registeredStatus = registeredCard.querySelector("#registeredStatus");
+      const reportSection = document.getElementById("reportForm")?.closest("section");
+      const profileDetails = registeredCard.querySelector(".details");
+      const profileNote = profileDetails?.nextElementSibling;
+      for (const node of [registeredStatus, profileDetails, profileNote]) if (node) node.remove();
+      profile.appendChild(registeredStatus || document.createTextNode(""));
+      content.appendChild(profile);
+
+      const reportView = document.createElement("section");
+      reportView.className = "rf-view";
+      reportView.id = "rfView-reports";
+      reportView.dataset.title = "Reports & diagnostics";
+      if (reportSection) reportView.appendChild(reportSection);
+      content.appendChild(reportView);
+      const dashboardButton = document.createElement("button");
+      dashboardButton.type = "button"; dashboardButton.dataset.view = "dashboard";
+      dashboardButton.innerHTML = `<span class="nav-icon" aria-hidden="true">⌂</span><span>Dashboard</span>`;
+      dashboardButton.addEventListener("click", () => activateWorkspaceView("dashboard"));
+      nav.appendChild(dashboardButton);
+      const profileButton = document.createElement("button");
+      profileButton.type = "button"; profileButton.dataset.view = "profile";
+      profileButton.innerHTML = `<span class="nav-icon" aria-hidden="true">⚙</span><span>Business profile</span>`;
+      profileButton.addEventListener("click", () => activateWorkspaceView("profile"));
+      nav.appendChild(profileButton);
+      const reportButtonNav = document.createElement("button");
+      reportButtonNav.type = "button"; reportButtonNav.dataset.view = "reports";
+      reportButtonNav.innerHTML = `<span class="nav-icon" aria-hidden="true">▥</span><span>Reports & diagnostics</span>`;
+      reportButtonNav.addEventListener("click", () => activateWorkspaceView("reports"));
+      nav.appendChild(reportButtonNav);
       const navItems = [
         ["sales","Sales & checkout","▣",["salesCheckoutSection"]],
         ["approvals","Credit approvals","✓",["creditRequestsSection"]],
@@ -774,8 +845,11 @@
       document.getElementById("rfBusinessLabel").textContent = business.business_name || "RetailFlow";
       document.getElementById("rfRoleLabel").textContent = membership.role || "Member";
       document.getElementById("rfDashBusiness").textContent = business.business_name || "—";
+      document.getElementById("rfDashBusinessType").textContent = business.business_type || "—";
+      document.getElementById("rfDashCountry").textContent = business.country || "—";
       document.getElementById("rfDashBranch").textContent = branch?.branch_name || "No branch found";
       document.getElementById("rfDashRole").textContent = membership.role || "—";
+      document.getElementById("rfDashBranchStatus").textContent = branch ? (branch.is_active ? "Active" : "Inactive") : "Not found";
       const stockNav = document.querySelector('.rf-nav button[data-view="stock"]');
       if (stockNav) stockNav.classList.toggle("hidden", !["owner","manager"].includes(currentRole));
       activateWorkspaceView("dashboard");
@@ -789,7 +863,7 @@
       if (generation !== authGeneration || user.id !== activeUserId || membership.business_id !== activeBusinessId) return;
       await loadSalesOptions();
       if (generation !== authGeneration || user.id !== activeUserId || membership.business_id !== activeBusinessId) return;
-      await Promise.all([loadCreditRequests(),loadOutstandingSales()]);
+      await Promise.all([loadCreditRequests(),loadOutstandingSales(),loadDashboardOverview()]);
       if (generation !== authGeneration || user.id !== activeUserId || membership.business_id !== activeBusinessId) return;
       restorePageDraft();
       accountReady = true;
@@ -1334,10 +1408,102 @@
         document.getElementById("saleAmountPaid").value = "";
         document.getElementById("saleNotes").value = "";
         renderCart();
-        await Promise.all([loadRecentSales(), loadOutstandingSales(), loadCreditRequests(), runInventoryReport(new Event("submit",{cancelable:true})), runMovementReport(new Event("submit",{cancelable:true}))]);
+        await Promise.all([loadRecentSales(), loadOutstandingSales(), loadCreditRequests(), runInventoryReport(new Event("submit",{cancelable:true})), runMovementReport(new Event("submit",{cancelable:true})), loadDashboardOverview()]);
       } catch (error) {
         if (isCurrentContext(context)) message("checkoutMessage", `Checkout/request failed: ${error.message || "Unknown error"}`, "error");
       } finally { if (context.generation === authGeneration) setBusy(button, false, "", "Checkout / request credit"); }
+    }
+
+    function nairobiStartIso(daysAgo = 0) {
+      const today = nairobiDateString();
+      const base = new Date(`${today}T00:00:00+03:00`);
+      base.setUTCDate(base.getUTCDate() - daysAgo);
+      return base.toISOString();
+    }
+
+    async function loadDashboardOverview() {
+      const context = captureContext();
+      if (!context.businessId) return;
+      const refreshButton = document.getElementById("rfRefreshDashboard");
+      if (refreshButton) setBusy(refreshButton, true, "Refreshing…", "Refresh overview");
+      const todayStart = nairobiStartIso(0);
+      const tomorrowStart = nairobiStartIso(-1);
+      const sevenDayStart = nairobiStartIso(6);
+      try {
+        const user = await requireSession();
+        if (!isCurrentContext(context) || user.id !== context.userId) return;
+        const [salesResult, paymentsResult, outstandingResult, pendingResult, inventoryResult] = await Promise.all([
+          supabase.from("rf_sales").select("id,sale_number,customer_name,customer_phone,total_amount,amount_paid,balance_due,status,created_at").eq("business_id",context.businessId).in("status",["completed","partially_paid"]).gte("created_at",sevenDayStart).lt("created_at",tomorrowStart).order("created_at",{ascending:false}).limit(1000),
+          supabase.from("rf_payments").select("amount,paid_at").eq("business_id",context.businessId).eq("payment_status","completed").gte("paid_at",todayStart).lt("paid_at",tomorrowStart).limit(1000),
+          supabase.from("rf_sales").select("balance_due").eq("business_id",context.businessId).eq("status","partially_paid").gt("balance_due",0).limit(1000),
+          supabase.from("rf_credit_approval_requests").select("id",{count:"exact",head:true}).eq("business_id",context.businessId).eq("status","pending"),
+          supabase.rpc("rf_get_inventory_report",{p_business_id:context.businessId,p_branch_id:null,p_search:null,p_low_stock_only:true})
+        ]);
+        if (!isCurrentContext(context)) return;
+        for (const result of [salesResult,paymentsResult,outstandingResult,pendingResult,inventoryResult]) if (result.error) throw result.error;
+        const sales = salesResult.data || [];
+        const payments = paymentsResult.data || [];
+        const outstanding = outstandingResult.data || [];
+        const todaySales = sales.filter(sale => sale.created_at >= todayStart && sale.created_at < tomorrowStart);
+        const todaySalesTotal = todaySales.reduce((sum,sale) => sum + Number(sale.total_amount || 0),0);
+        const paymentsTotal = payments.reduce((sum,payment) => sum + Number(payment.amount || 0),0);
+        const outstandingTotal = outstanding.reduce((sum,sale) => sum + Number(sale.balance_due || 0),0);
+        const lowStockCount = Number(inventoryResult.data?.low_stock_count ?? (inventoryResult.data?.items || []).length ?? 0);
+        document.getElementById("rfDashTodaySales").textContent = money(todaySalesTotal);
+        document.getElementById("rfDashTodaySalesMeta").textContent = `${todaySales.length} sale(s) recorded today`;
+        document.getElementById("rfDashPayments").textContent = money(paymentsTotal);
+        document.getElementById("rfDashOutstanding").textContent = money(outstandingTotal);
+        document.getElementById("rfDashOutstandingMeta").textContent = `${outstanding.length} visible outstanding sale(s)`;
+        document.getElementById("rfDashOutstandingCount").textContent = String(outstanding.length);
+        document.getElementById("rfDashLowStock").textContent = String(lowStockCount);
+        document.getElementById("rfDashLowStockCount").textContent = String(lowStockCount);
+        document.getElementById("rfDashPending").textContent = String(pendingResult.count ?? 0);
+
+        const trend = document.getElementById("rfSalesTrend");
+        trend.replaceChildren();
+        const daily = [];
+        for (let offset=6; offset>=0; offset--) {
+          const date = new Date(nairobiStartIso(offset));
+          const key = new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Nairobi",year:"numeric",month:"2-digit",day:"2-digit"}).format(date);
+          const daySales = sales.filter(sale => new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Nairobi",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(sale.created_at)) === key);
+          daily.push({key,label:new Intl.DateTimeFormat("en",{timeZone:"Africa/Nairobi",weekday:"short"}).format(date),total:daySales.reduce((sum,sale)=>sum+Number(sale.total_amount||0),0)});
+        }
+        const maxTotal = Math.max(1,...daily.map(day=>day.total));
+        for (const day of daily) {
+          const item = document.createElement("div"); item.className = "rf-trend-day";
+          const value = document.createElement("span"); value.className = "rf-trend-value"; value.textContent = day.total ? compactMoney(day.total) : "—";
+          const wrap = document.createElement("div"); wrap.className = "rf-trend-bar-wrap";
+          const bar = document.createElement("div"); bar.className = "rf-trend-bar"; bar.style.height = `${Math.max(3,Math.round(day.total/maxTotal*100))}%`; bar.title = `${day.key}: ${money(day.total)}`;
+          const label = document.createElement("small"); label.textContent = day.label;
+          wrap.appendChild(bar); item.append(value,wrap,label); trend.appendChild(item);
+        }
+        const recentBody = document.getElementById("rfDashRecentSales");
+        recentBody.replaceChildren();
+        if (!sales.length) {
+          const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent="No recent sales are visible to this account.";tr.append(td);recentBody.append(tr);
+        } else {
+          for (const sale of sales.slice(0,5)) {
+            const tr=document.createElement("tr");
+            const values=[new Date(sale.created_at).toLocaleString("en-KE",{timeZone:"Africa/Nairobi",dateStyle:"short",timeStyle:"short"}),sale.sale_number||sale.id.slice(0,8),sale.customer_name||sale.customer_phone||"Walk-in",money(sale.total_amount),sale.status];
+            for(const value of values){const td=document.createElement("td");td.textContent=value;tr.append(td);} recentBody.append(tr);
+          }
+        }
+        document.getElementById("rfDashboardUpdated").textContent = `Updated ${new Date().toLocaleTimeString("en-KE",{timeZone:"Africa/Nairobi",hour:"2-digit",minute:"2-digit"})} · figures are limited by your business and branch permissions.`;
+      } catch (error) {
+        if (isCurrentContext(context)) {
+          document.getElementById("rfDashboardUpdated").textContent = `Dashboard data could not be fully loaded: ${error.message || "Unknown error"}`;
+          for (const id of ["rfDashTodaySales","rfDashPayments","rfDashOutstanding","rfDashLowStock","rfDashPending","rfDashOutstandingCount","rfDashLowStockCount"]) document.getElementById(id).textContent = "—";
+        }
+      } finally {
+        if (refreshButton && context.generation === authGeneration) setBusy(refreshButton,false,"","Refresh overview");
+      }
+    }
+
+    function compactMoney(value) {
+      const amount=Number(value||0);
+      if(amount>=1000000)return `KES ${(amount/1000000).toFixed(1)}m`;
+      if(amount>=1000)return `KES ${(amount/1000).toFixed(1)}k`;
+      return `KES ${Math.round(amount)}`;
     }
 
     async function loadRecentSales() {
@@ -1406,7 +1572,8 @@
           loadSalesOptions(),
           loadRecentSales(),
           loadCreditRequests(),
-          loadOutstandingSales()
+          loadOutstandingSales(),
+          loadDashboardOverview()
         ]);
         if (isCurrentContext(context)) {
           message("checkoutMessage", "Sales data refreshed. See the Recent sales section for completed and partially paid sales.", "success");
@@ -1468,7 +1635,7 @@
         const {data,error}=await supabase.rpc(rpc,args);if(error)throw error;
         if(!isCurrentContext(context))return;
         message("creditRequestsMessage",`Request ${decision === "approve" ? "approved" : "rejected"}.`,"success");
-        await loadCreditRequests();
+        await Promise.all([loadCreditRequests(),loadDashboardOverview()]);
       } catch(error) { if(isCurrentContext(context)) message("creditRequestsMessage",`Could not ${decision} request: ${error.message || "Unknown error"}`,"error"); }
     }
 
@@ -1480,7 +1647,7 @@
         if(error)throw error;
         if(!isCurrentContext(context))return;
         message("creditRequestsMessage",`Approved checkout completed. Sale ID: ${data}`,"success");
-        await Promise.all([loadCreditRequests(),loadOutstandingSales(),runInventoryReport(new Event("submit",{cancelable:true})),runMovementReport(new Event("submit",{cancelable:true}))]);
+        await Promise.all([loadCreditRequests(),loadOutstandingSales(),runInventoryReport(new Event("submit",{cancelable:true})),runMovementReport(new Event("submit",{cancelable:true})),loadDashboardOverview()]);
       } catch(error) { if(isCurrentContext(context)) message("creditRequestsMessage",`Approved checkout failed: ${error.message || "Unknown error"}`,"error"); }
     }
 
@@ -1517,7 +1684,7 @@
         const {data,error}=await supabase.rpc("rf_collect_credit_payment",{p_sale_id:sale.id,p_payment_method:method,p_amount:amount,p_payment_reference:reference.trim()||null,p_notes:"Customer credit balance collection"});
         if(error)throw error;if(!isCurrentContext(context))return;
         message("outstandingMessage",`Payment collected successfully. Payment ID: ${data}`,"success");
-        await Promise.all([loadOutstandingSales(),runReportTestForCurrentDates()]);
+        await Promise.all([loadOutstandingSales(),runReportTestForCurrentDates(),loadDashboardOverview()]);
       }catch(error){if(isCurrentContext(context))message("outstandingMessage",`Payment collection failed: ${error.message || "Unknown error"}`,"error");}
     }
 
@@ -1550,6 +1717,7 @@
         document.getElementById("receiveStockForm").reset();
         message("receiveStockMessage", `Stock received successfully. Movement ID: ${data}`, "success");
         await refreshStockViews();
+        await loadDashboardOverview();
       } catch (error) {
         if (isCurrentContext(accountContext)) message("receiveStockMessage", `Stock receiving failed: ${error.message || "Unknown error"}`, "error");
       } finally { if (accountContext.generation === authGeneration) setBusy(receiveStockButton, false, "", "Receive stock"); }
@@ -1579,6 +1747,7 @@
         document.getElementById("adjustStockForm").reset();
         message("adjustStockMessage", `Stock adjustment recorded successfully. Movement ID: ${data}`, "success");
         await refreshStockViews();
+        await loadDashboardOverview();
       } catch (error) {
         if (isCurrentContext(accountContext)) message("adjustStockMessage", `Stock adjustment failed: ${error.message || "Unknown error"}`, "error");
       } finally { if (accountContext.generation === authGeneration) setBusy(adjustStockButton, false, "", "Record adjustment"); }
