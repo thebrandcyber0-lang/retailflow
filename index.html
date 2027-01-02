@@ -1840,16 +1840,49 @@
       clear("movementMessage"); document.getElementById("movementOutput").classList.add("hidden"); document.getElementById("movementJson").textContent = "";
     });
 
-    async function signOut() {
-      beginAccountTransition(null);
-      const { error } = await supabase.auth.signOut();
-      if (error) {
-        message("authMessage", error.message, "error");
-        const { data } = await supabase.auth.getSession();
-        await loadAccount(data.session?.user || null);
-        return;
+    let signOutInProgress = false;
+    async function signOut(event) {
+      if (signOutInProgress) return;
+      signOutInProgress = true;
+      const buttons = [
+        document.getElementById("signOutButton"),
+        document.getElementById("registeredSignOutButton")
+      ].filter(Boolean);
+      const previousLabels = buttons.map(button => button.textContent);
+      buttons.forEach(button => {
+        button.disabled = true;
+        button.textContent = "Signing out…";
+        button.setAttribute("aria-busy", "true");
+      });
+      try {
+        // Keep the workspace visible until Supabase confirms the local session is ended.
+        const { error } = await supabase.auth.signOut({ scope: "local" });
+        if (error) throw error;
+        beginAccountTransition(null);
+        showSignedOut();
+      } catch (error) {
+        const detail = error?.message || "Please check your connection and try again.";
+        const status = document.getElementById("registeredStatus");
+        if (status) {
+          status.textContent = `Sign out failed: ${detail}`;
+          status.className = "status error";
+        }
+        // Re-check the session so the page remains consistent with Supabase.
+        try {
+          const { data, error: sessionError } = await supabase.auth.getSession();
+          if (!sessionError && !data.session) {
+            beginAccountTransition(null);
+            showSignedOut();
+          }
+        } catch (_) {}
+      } finally {
+        signOutInProgress = false;
+        buttons.forEach((button, index) => {
+          button.disabled = false;
+          button.textContent = previousLabels[index] || "Sign out";
+          button.removeAttribute("aria-busy");
+        });
       }
-      showSignedOut();
     }
     document.getElementById("signOutButton").addEventListener("click", signOut);
     document.getElementById("registeredSignOutButton").addEventListener("click", signOut);
